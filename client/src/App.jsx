@@ -8,7 +8,23 @@ import { useAuth } from './context/AuthContext';
 const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
-const Placeholder = lazy(() => import('./pages/Placeholder'));
+const Home = lazy(() => import('./pages/Home'));
+const Venues = lazy(() => import('./pages/Venues'));
+const VenueDetail = lazy(() => import('./pages/VenueDetail'));
+const Compare = lazy(() => import('./pages/Compare'));
+const Vendors = lazy(() => import('./pages/Vendors'));
+const VendorDetail = lazy(() => import('./pages/VendorDetail'));
+const JoinNetwork = lazy(() => import('./pages/JoinNetwork'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Wishlist = lazy(() => import('./pages/Wishlist'));
+const Account = lazy(() => import('./pages/Account'));
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+const { About, Privacy, Terms, NotFound } = {
+  About: lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.About }))),
+  Privacy: lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.Privacy }))),
+  Terms: lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.Terms }))),
+  NotFound: lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.NotFound }))),
+};
 
 function GuestOnly({ children }) {
   const { user, ready } = useAuth();
@@ -40,47 +56,39 @@ export default function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
 
         <Route
+          path="/admin/*"
+          element={
+            <ProtectedRoute admin>
+              <AdminApp />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           element={
             <ProtectedRoute>
               <Layout />
             </ProtectedRoute>
           }
         >
-          <Route path="/" element={<Placeholder title="Home" />} />
-          <Route path="/venues" element={<Placeholder title="Venues" />} />
-          <Route path="/venues/hotel" element={<Placeholder title="Hotels" />} />
-          <Route path="/venues/fort-heritage-resort" element={<Placeholder title="Fort / Heritage / Resort" />} />
-          <Route path="/venues/:slug" element={<Placeholder title="Venue" />} />
-          <Route path="/compare" element={<Placeholder title="Compare" />} />
-          <Route path="/vendors/photographer" element={<Placeholder title="Photographers" />} />
-          <Route path="/vendors/wedding-favor" element={<Placeholder title="Wedding Favors" />} />
-          <Route path="/vendors/:slug" element={<Placeholder title="Vendor" />} />
-          <Route path="/join-network" element={<Placeholder title="Join the Network" />} />
-          <Route path="/contact" element={<Placeholder title="Contact" />} />
-          <Route path="/wishlist" element={<Placeholder title="Wishlist" />} />
-          <Route path="/account" element={<Placeholder title="Account" />} />
-          <Route path="/about" element={<Placeholder title="About" />} />
-          <Route path="/privacy" element={<Placeholder title="Privacy" />} />
-          <Route path="/terms" element={<Placeholder title="Terms" />} />
-          <Route path="*" element={<Placeholder title="Page not found" />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/venues" element={<Venues />} />
+          <Route path="/venues/hotel" element={<Venues presetType="hotel" />} />
+          <Route path="/venues/fort-heritage-resort" element={<Venues presetType="fort-heritage-resort" />} />
+          <Route path="/venues/:slug" element={<VenueDetail />} />
+          <Route path="/compare" element={<Compare />} />
+          <Route path="/vendors/photographer" element={<Vendors category="photographer" />} />
+          <Route path="/vendors/wedding-favor" element={<Vendors category="wedding-favor" />} />
+          <Route path="/vendors/:slug" element={<VendorDetail />} />
+          <Route path="/join-network" element={<JoinNetwork />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
-
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute admin>
-              <Placeholder title="Admin dashboard" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/*"
-          element={
-            <ProtectedRoute admin>
-              <Placeholder title="Admin" />
-            </ProtectedRoute>
-          }
-        />
       </Routes>
     </Suspense>
   );
