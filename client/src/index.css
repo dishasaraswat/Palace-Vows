@@ -11,3 +11,33 @@ body,
 body {
   @apply bg-cream text-wine font-poppins antialiased;
 }
+
+.arch-frame {
+  border-radius: 999px 999px 24px 24px;
+}
+
+.jharokha {
+  clip-path: polygon(0 12%, 12% 0, 88% 0, 100% 12%, 100% 100%, 0 100%);
+}
+
+.gold-line {
+  @apply h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-maroon px-6 py-2.5 text-sm font-medium text-cream shadow-card transition hover:bg-wine;
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold bg-transparent px-6 py-2.5 text-sm font-medium text-maroon transition hover:bg-gold/20;
+}
+
+.card {
+  @apply overflow-hidden rounded-2xl bg-white shadow-card;
+}
+
+input,
+select,
+textarea {
+  @apply w-full rounded-xl border border-blush bg-white px-4 py-2.5 text-sm outline-none ring-gold/40 transition focus:ring-2;
+}
