@@ -1,0 +1,12 @@
+node_modules
+.env
+dist
+server/uploads
+*.log
+.DS_Store
+Thumbs.db
+.vite
+coverage
+.idea
+.vscode
+*.local
