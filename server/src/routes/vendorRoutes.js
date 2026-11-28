@@ -1,0 +1,18 @@
+const express = require('express');
+const { protect, adminOnly } = require('../middleware/authMiddleware');
+const upload = require('../middleware/uploadMiddleware');
+const c = require('../controllers/vendorController');
+
+const router = express.Router();
+
+router.get('/', c.listPublic);
+router.get('/slug/:slug', c.getBySlug);
+
+router.get('/admin', protect, adminOnly, c.listAdmin);
+router.get('/admin/:id', protect, adminOnly, c.getAdmin);
+router.post('/admin', protect, adminOnly, upload.array('images', 12), c.create);
+router.put('/admin/:id', protect, adminOnly, upload.array('images', 12), c.update);
+router.delete('/admin/:id', protect, adminOnly, c.remove);
+router.delete('/admin/:id/images/:imageId', protect, adminOnly, c.deleteImage);
+
+module.exports = router;

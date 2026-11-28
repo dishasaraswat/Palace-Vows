@@ -1,0 +1,518 @@
+require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
+const mongoose = require('mongoose');
+const { makeSlug } = require('../utils/slugify');
+const User = require('../models/User');
+const City = require('../models/City');
+const Venue = require('../models/Venue');
+const Vendor = require('../models/Vendor');
+const Settings = require('../models/Settings');
+
+const CITIES = [
+  'Jaipur',
+  'Udaipur',
+  'Jodhpur',
+  'Jaisalmer',
+  'Pushkar',
+  'Ajmer',
+  'Bikaner',
+  'Chittorgarh',
+  'Kumbhalgarh',
+  'Mount Abu',
+  'Bundi',
+  'Kota',
+  'Alwar',
+  'Ranthambore',
+  'Bharatpur',
+  'Mandawa',
+  'Shekhawati',
+  'Bhilwara',
+  'Sikar',
+  'Neemrana',
+];
+
+const COORDS = {
+  Jaipur: [26.9124, 75.7873],
+  Udaipur: [24.5854, 73.7125],
+  Jodhpur: [26.2389, 73.0243],
+  Jaisalmer: [26.9157, 70.9083],
+  Pushkar: [26.4899, 74.5511],
+  Ajmer: [26.4499, 74.6399],
+  Bikaner: [28.0229, 73.3119],
+  Chittorgarh: [24.8887, 74.6269],
+  Kumbhalgarh: [25.1478, 73.587],
+  'Mount Abu': [24.5926, 72.7156],
+  Bundi: [25.4305, 75.6499],
+  Kota: [25.2138, 75.8648],
+  Alwar: [27.553, 76.6346],
+  Ranthambore: [26.0173, 76.5026],
+  Bharatpur: [27.2173, 77.4895],
+  Mandawa: [28.0559, 75.1487],
+  Shekhawati: [27.6094, 75.138],
+  Bhilwara: [25.3463, 74.6364],
+  Sikar: [27.6094, 75.1399],
+  Neemrana: [27.9881, 76.3884],
+};
+
+const IMG = {
+  palace1: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1600&q=80',
+  palace2: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&q=80',
+  palace3: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1600&q=80',
+  palace4: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1600&q=80',
+  palace5: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80',
+  palace6: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1600&q=80',
+  fort1: 'https://images.unsplash.com/photo-1477587458883-47145f53d2d2?w=1600&q=80',
+  fort2: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1600&q=80',
+  fort3: 'https://images.unsplash.com/photo-1532664189809-02133fee698d?w=1600&q=80',
+  fort4: 'https://images.unsplash.com/photo-1599661046289-e31897883e46?w=1600&q=80',
+  fort5: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1600&q=80',
+  fort6: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1600&q=80',
+  hall1: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1600&q=80',
+  hall2: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1600&q=80',
+  photo1: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&q=80',
+  photo2: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=1600&q=80',
+  photo3: 'https://images.unsplash.com/photo-1583939003579-730e49bffd25?w=1600&q=80',
+  photo4: 'https://images.unsplash.com/photo-1522673607200-164e1b6ea08e?w=1600&q=80',
+  photo5: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1600&q=80',
+  photo6: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=1600&q=80',
+  favor1: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1600&q=80',
+  favor2: 'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=1600&q=80',
+  favor3: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=1600&q=80',
+  favor4: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600&q=80',
+  favor5: 'https://images.unsplash.com/photo-1478144592103-25e1a4c1d0c0?w=1600&q=80',
+  favor6: 'https://images.unsplash.com/photo-1487537708572-3c850b5e56d4?w=1600&q=80',
+};
+
+const AMENITIES = [
+  'Banquet lawn',
+  'Indoor hall',
+  'Poolside venue',
+  'In-house catering',
+  'Decor partners',
+  'Parking',
+  'Guest rooms',
+  'Bridal suite',
+  'Power backup',
+  'DJ permission',
+  'Mandap setup',
+  'Valet',
+];
+
+const FAQS = [
+  {
+    question: 'Is alcohol permitted?',
+    answer: 'Policies vary by property. Share your plan with our concierge and we will confirm with the venue.',
+  },
+  {
+    question: 'Can we host mehendi and pheras on the same campus?',
+    answer: 'Most of our listed venues offer multiple spaces so ceremonies can stay together across days.',
+  },
+  {
+    question: 'How do I lock dates?',
+    answer: 'Send an enquiry with your preferred dates. Our team checks availability and shares a holding window.',
+  },
+];
+
+function imgs(...keys) {
+  return keys.map((k) => ({ url: IMG[k], publicId: '' }));
+}
+
+const VENUES = [
+  {
+    name: 'Suryagarh Courtyard',
+    type: 'hotel',
+    city: 'Jaipur',
+    address: 'Civil Lines, Jaipur',
+    description:
+      'A rose-stone courtyard hotel in Jaipur with lawns for pheras, a chandelier hall for sangeet, and 86 rooms for family stay. Evenings glow with brass lamps and live folk music.',
+    images: imgs('palace1', 'hall1', 'palace2'),
+    pricePerPlate: 2800,
+    priceStarting: 1200000,
+    capacityMin: 80,
+    capacityMax: 600,
+    rooms: 86,
+    rating: 4.8,
+    featured: true,
+  },
+  {
+    name: 'Lake Marigold House',
+    type: 'hotel',
+    city: 'Udaipur',
+    address: 'Fateh Sagar Road, Udaipur',
+    description:
+      'Lakeside terraces for cocktail hours, a marble courtyard for pheras, and suites that look out over the Aravallis. Designed for intimate royal gatherings.',
+    images: imgs('palace3', 'palace5', 'hall2'),
+    pricePerPlate: 3500,
+    priceStarting: 1800000,
+    capacityMin: 50,
+    capacityMax: 400,
+    rooms: 54,
+    rating: 4.9,
+    featured: true,
+  },
+  {
+    name: 'Blue Dune Hotel',
+    type: 'hotel',
+    city: 'Jodhpur',
+    address: 'Rai Ka Bagh, Jodhpur',
+    description:
+      'Set against Jodhpur’s blue skyline, this hotel pairs a grand ballroom with a rooftop mehendi deck and generous valet parking for baraat arrivals.',
+    images: imgs('palace4', 'palace6', 'hall1'),
+    pricePerPlate: 2200,
+    priceStarting: 900000,
+    capacityMin: 100,
+    capacityMax: 800,
+    rooms: 120,
+    rating: 4.6,
+    featured: true,
+  },
+  {
+    name: 'Sand Lotus Stay',
+    type: 'hotel',
+    city: 'Jaisalmer',
+    address: 'Sam Road, Jaisalmer',
+    description:
+      'Desert-facing lawns, a cool sandstone hall, and camel-welcome options. Perfect for winter weddings that want a golden-hour phera.',
+    images: imgs('palace2', 'fort4', 'hall2'),
+    pricePerPlate: 2500,
+    priceStarting: 1100000,
+    capacityMin: 60,
+    capacityMax: 450,
+    rooms: 48,
+    rating: 4.7,
+    featured: false,
+  },
+  {
+    name: 'Pushkar Rose Hotel',
+    type: 'hotel',
+    city: 'Pushkar',
+    address: 'Ajmer Road, Pushkar',
+    description:
+      'A quiet garden hotel a short drive from the ghats. White drapes, rose petals, and a compact hall for sangeet keep celebrations graceful and close-knit.',
+    images: imgs('palace5', 'hall2', 'palace1'),
+    pricePerPlate: 1800,
+    priceStarting: 650000,
+    capacityMin: 40,
+    capacityMax: 280,
+    rooms: 36,
+    rating: 4.5,
+    featured: false,
+  },
+  {
+    name: 'Amber Silk Hotel',
+    type: 'hotel',
+    city: 'Ajmer',
+    address: 'Civil Lines, Ajmer',
+    description:
+      'A practical yet festive hotel with two connected halls, in-house Rajasthani thali catering, and rooms for outstation guests visiting the dargah trail.',
+    images: imgs('palace6', 'hall1', 'palace3'),
+    pricePerPlate: 1600,
+    priceStarting: 520000,
+    capacityMin: 80,
+    capacityMax: 500,
+    rooms: 70,
+    rating: 4.3,
+    featured: false,
+  },
+  {
+    name: 'Mehrangarh Heritage Camp',
+    type: 'fort-heritage-resort',
+    city: 'Jodhpur',
+    address: 'Fort Road, Jodhpur',
+    description:
+      'A heritage resort in the shadow of Mehrangarh. Torch-lit corridors, a courtyard mandap, and folk drummers for the baraat.',
+    images: imgs('fort1', 'fort2', 'hall1'),
+    pricePerPlate: 4000,
+    priceStarting: 2500000,
+    capacityMin: 80,
+    capacityMax: 350,
+    rooms: 32,
+    rating: 4.9,
+    featured: true,
+  },
+  {
+    name: 'Kumbha Ridge Fort Stay',
+    type: 'fort-heritage-resort',
+    city: 'Kumbhalgarh',
+    address: 'Fort Approach, Kumbhalgarh',
+    description:
+      'Hilltop ramparts, a sunset terrace, and a restored durbar hall. Guests arrive to mountain air and stay in stone suites with jharokha windows.',
+    images: imgs('fort3', 'fort5', 'palace4'),
+    pricePerPlate: 3800,
+    priceStarting: 2200000,
+    capacityMin: 50,
+    capacityMax: 280,
+    rooms: 28,
+    rating: 4.8,
+    featured: true,
+  },
+  {
+    name: 'Golden Bastion Resort',
+    type: 'fort-heritage-resort',
+    city: 'Jaisalmer',
+    address: 'Fort Circumference, Jaisalmer',
+    description:
+      'Honey-gold walls, a desert lawn, and a palace courtyard for pheras. Night skies here are a ceremony of their own.',
+    images: imgs('fort4', 'palace2', 'fort6'),
+    pricePerPlate: 3200,
+    priceStarting: 1700000,
+    capacityMin: 70,
+    capacityMax: 400,
+    rooms: 40,
+    rating: 4.7,
+    featured: true,
+  },
+  {
+    name: 'Chittor Rampart Lodge',
+    type: 'fort-heritage-resort',
+    city: 'Chittorgarh',
+    address: 'Fort Road, Chittorgarh',
+    description:
+      'A restored lodge inside the fort belt with a courtyard for pheras and a terrace for mehendi. History sits in every archway.',
+    images: imgs('fort2', 'fort3', 'hall2'),
+    pricePerPlate: 2400,
+    priceStarting: 980000,
+    capacityMin: 60,
+    capacityMax: 320,
+    rooms: 24,
+    rating: 4.6,
+    featured: false,
+  },
+  {
+    name: 'Abu Cedar Heritage',
+    type: 'fort-heritage-resort',
+    city: 'Mount Abu',
+    address: 'Sunset Point Road, Mount Abu',
+    description:
+      'Pine-scented lawns and a glass pavilion for monsoon weddings. Cool evenings, fireplace lounges, and a compact ballroom.',
+    images: imgs('fort6', 'palace5', 'hall1'),
+    pricePerPlate: 2600,
+    priceStarting: 1050000,
+    capacityMin: 40,
+    capacityMax: 250,
+    rooms: 42,
+    rating: 4.5,
+    featured: false,
+  },
+  {
+    name: 'Bundi Stepwell Retreat',
+    type: 'fort-heritage-resort',
+    city: 'Bundi',
+    address: 'Old Town, Bundi',
+    description:
+      'A painted haveli retreat with murals, a courtyard tank, and a garden mandap. Intimate, photogenic, and steeped in Hadoti craft.',
+    images: imgs('fort5', 'palace1', 'fort1'),
+    pricePerPlate: 2100,
+    priceStarting: 780000,
+    capacityMin: 40,
+    capacityMax: 220,
+    rooms: 18,
+    rating: 4.7,
+    featured: false,
+  },
+];
+
+const PHOTOGRAPHERS = [
+  {
+    name: 'Aarohi Frames',
+    city: 'Jaipur',
+    startingPrice: 85000,
+    description: 'Film-meets-digital storytelling across Jaipur palaces, with a calm two-person team for pheras and portraits.',
+    images: imgs('photo1', 'photo2'),
+  },
+  {
+    name: 'Lake Light Studio',
+    city: 'Udaipur',
+    startingPrice: 120000,
+    description: 'Soft lakeside light, candid family work, and cinematic sangeet coverage around Udaipur’s courtyards.',
+    images: imgs('photo2', 'photo3'),
+  },
+  {
+    name: 'Blue Hour Pictures',
+    city: 'Jodhpur',
+    startingPrice: 95000,
+    description: 'Blue-city fashion frames, drone-free rampart walks, and a documentary approach to baraat chaos.',
+    images: imgs('photo3', 'photo4'),
+  },
+  {
+    name: 'Dune & Gold Co.',
+    city: 'Jaisalmer',
+    startingPrice: 110000,
+    description: 'Desert dusk sessions, golden-hour pheras, and a compact kit that travels well to tented venues.',
+    images: imgs('photo4', 'photo5'),
+  },
+  {
+    name: 'Pushkar Petal Stories',
+    city: 'Pushkar',
+    startingPrice: 70000,
+    description: 'Gentle colour palettes, temple-town walks, and unhurried couple sessions by the lake.',
+    images: imgs('photo5', 'photo6'),
+  },
+  {
+    name: 'Hadoti House Photos',
+    city: 'Kota',
+    startingPrice: 65000,
+    description: 'Warm family coverage for Kota and Bundi weddings, with albums designed in earth pigments.',
+    images: imgs('photo6', 'photo1'),
+  },
+];
+
+const FAVORS = [
+  {
+    name: 'Kesariya Boxes',
+    city: 'Jaipur',
+    startingPrice: 180,
+    description: 'Block-printed gift boxes with saffron sweets, tiny brass bells, and custom tags in maroon and gold.',
+    images: imgs('favor1', 'favor2'),
+  },
+  {
+    name: 'Mewar Mini Atelier',
+    city: 'Udaipur',
+    startingPrice: 250,
+    description: 'Miniature painting magnets, lac bangles, and lake-blue packaging for guest favours.',
+    images: imgs('favor2', 'favor3'),
+  },
+  {
+    name: 'Marwar Clay Studio',
+    city: 'Jodhpur',
+    startingPrice: 160,
+    description: 'Blue-pottery diyas and spice jars packed in recycled cotton pouches.',
+    images: imgs('favor3', 'favor4'),
+  },
+  {
+    name: 'Desert Thread Co.',
+    city: 'Jaisalmer',
+    startingPrice: 220,
+    description: 'Mirror-work pouches, incense cones, and sand-gold ribbons for tented weddings.',
+    images: imgs('favor4', 'favor5'),
+  },
+  {
+    name: 'Shekhawati Seal',
+    city: 'Mandawa',
+    startingPrice: 140,
+    description: 'Wax-seal notes, fresco postcards, and small mithai tins inspired by haveli murals.',
+    images: imgs('favor5', 'favor6'),
+  },
+  {
+    name: 'Kota Weave Gifts',
+    city: 'Kota',
+    startingPrice: 190,
+    description: 'Kota doria napkin sets and seed-paper tags for eco-minded guest favours.',
+    images: imgs('favor6', 'favor1'),
+  },
+];
+
+async function seed() {
+  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/colorsevents';
+  await mongoose.connect(uri);
+  console.log('Connected, seeding…');
+
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@colorsevents.com').toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@12345';
+  let admin = await User.findOne({ email: adminEmail });
+  if (!admin) {
+    admin = await User.create({
+      name: 'Colors Admin',
+      email: adminEmail,
+      phone: '9999999999',
+      password: adminPassword,
+      role: 'admin',
+    });
+    console.log('Admin created');
+  } else if (admin.role !== 'admin') {
+    admin.role = 'admin';
+    await admin.save();
+    console.log('Admin role ensured');
+  } else {
+    console.log('Admin already exists');
+  }
+
+  for (const name of CITIES) {
+    const slug = makeSlug(name);
+    await City.findOneAndUpdate(
+      { name },
+      { name, slug, active: true },
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Cities upserted:', CITIES.length);
+
+  for (const v of VENUES) {
+    const slug = makeSlug(v.name);
+    const [lat, lng] = COORDS[v.city] || [26.9124, 75.7873];
+    await Venue.findOneAndUpdate(
+      { slug },
+      {
+        ...v,
+        slug,
+        lat,
+        lng,
+        amenities: AMENITIES,
+        faqs: FAQS,
+        active: true,
+      },
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Venues upserted:', VENUES.length);
+
+  for (const p of PHOTOGRAPHERS) {
+    const slug = makeSlug(p.name);
+    await Vendor.findOneAndUpdate(
+      { slug },
+      {
+        ...p,
+        slug,
+        category: 'photographer',
+        phone: '9876543210',
+        email: `${slug}@colorsevents.com`,
+        featured: true,
+        active: true,
+      },
+      { upsert: true, new: true }
+    );
+  }
+  for (const f of FAVORS) {
+    const slug = makeSlug(f.name);
+    await Vendor.findOneAndUpdate(
+      { slug },
+      {
+        ...f,
+        slug,
+        category: 'wedding-favor',
+        phone: '9876543211',
+        email: `${slug}@colorsevents.com`,
+        featured: true,
+        active: true,
+      },
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Vendors upserted:', PHOTOGRAPHERS.length + FAVORS.length);
+
+  await Settings.findOneAndUpdate(
+    {},
+    {
+      phone: '+91 141 412 8800',
+      email: 'hello@colorsevents.com',
+      address: 'C-Scheme, Jaipur, Rajasthan 302001',
+      whatsapp: '919876543210',
+      socials: {
+        instagram: 'https://instagram.com',
+        facebook: 'https://facebook.com',
+        youtube: 'https://youtube.com',
+      },
+      mapEmbed:
+        'https://maps.google.com/maps?q=Jaipur%2C%20Rajasthan&t=&z=12&ie=UTF8&iwloc=&output=embed',
+    },
+    { upsert: true, new: true }
+  );
+  console.log('Settings upserted');
+
+  await mongoose.disconnect();
+  console.log('Seed complete');
+}
+
+seed().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

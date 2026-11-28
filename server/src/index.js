@@ -53,6 +53,17 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/venues', require('./routes/venueRoutes'));
+app.use('/api/vendors', require('./routes/vendorRoutes'));
+app.use('/api/applications', require('./routes/applicationRoutes'));
+app.use('/api/enquiries', require('./routes/enquiryRoutes'));
+app.use('/api/contact', require('./routes/contactRoutes'));
+app.use('/api/wishlist', require('./routes/wishlistRoutes'));
+app.use('/api/cities', require('./routes/cityRoutes'));
+app.use('/api/settings', require('./routes/settingsRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
+app.use('/api/upload', require('./routes/uploadRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes'));
 
 if (process.env.NODE_ENV === 'production') {
   const clientDist = path.join(__dirname, '../../client/dist');
