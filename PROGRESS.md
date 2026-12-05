@@ -34,10 +34,10 @@
 - [x] Admin login (`/admin/login` + `POST /api/auth/admin/login` + `ProtectedRoute admin`) — **DONE**
 - [x] Dashboard (`/admin` + `Dashboard.jsx` + `GET /api/admin/dashboard`) — **DONE**
 - [x] Venues CRUD + image upload (`/admin/venues` + `VenuesAdmin.jsx` + `/api/venues/admin*`) — **DONE**
-- [ ] Vendors CRUD (`/admin/vendors` + `/api/vendors/admin*` wired; `client/src/admin/pages/VendorsAdmin.jsx` missing) — **PARTIAL**
-- [ ] Applications approve/reject (`/admin/applications` + `/api/applications/admin*` wired; `client/src/admin/pages/ApplicationsAdmin.jsx` missing) — **PARTIAL**
-- [ ] Enquiries (`/admin/enquiries` + `/api/enquiries/admin*` wired; `client/src/admin/pages/EnquiriesAdmin.jsx` missing) — **PARTIAL**
-- [ ] Contact messages (`/admin/messages` + `/api/contact/admin*` wired; `client/src/admin/pages/MessagesAdmin.jsx` missing) — **PARTIAL**
-- [ ] Users (`/admin/users` + `/api/users/admin*` wired; `client/src/admin/pages/UsersAdmin.jsx` missing) — **PARTIAL**
-- [ ] Cities (`/admin/cities` + `/api/cities/admin*` wired; `client/src/admin/pages/CitiesAdmin.jsx` missing) — **PARTIAL**
-- [ ] Settings (`/admin/settings` + `/api/settings/admin` wired; `client/src/admin/pages/SettingsAdmin.jsx` missing) — **PARTIAL**
+- [x] Vendors CRUD (`/admin/vendors` + `VendorsAdmin.jsx` + `/api/vendors/admin*`) — **DONE**
+- [x] Applications approve/reject (`/admin/applications` + `ApplicationsAdmin.jsx` + `/api/applications/admin*`) — **DONE**
+- [x] Enquiries (`/admin/enquiries` + `EnquiriesAdmin.jsx` + `/api/enquiries/admin*`) — **DONE**
+- [x] Contact messages (`/admin/messages` + `MessagesAdmin.jsx` + `/api/contact/admin*`) — **DONE**
+- [x] Users (`/admin/users` + `UsersAdmin.jsx` + `/api/users/admin*`) — **DONE**
+- [x] Cities (`/admin/cities` + `CitiesAdmin.jsx` + `/api/cities/admin*`) — **DONE**
+- [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`) — **DONE**
