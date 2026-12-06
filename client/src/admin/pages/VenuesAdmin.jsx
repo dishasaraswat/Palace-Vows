@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import api, { mediaUrl } from '../../api/axios';
+import api, { mediaUrl, onImgError } from '../../api/axios';
+import EmptyState from '../../components/EmptyState';
 import Pagination from '../../components/Pagination';
+import Spinner from '../../components/Spinner';
 import ConfirmDialog from '../ConfirmDialog';
 
 const empty = {
@@ -25,68 +27,151 @@ const empty = {
 
 export default function VenuesAdmin() {
   const [q, setQ] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
   const [page, setPage] = useState(1);
-  const [data, setData] = useState({ items: [], pages: 1 });
+  const [data, setData] = useState({ items: [], page: 1, pages: 1, total: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [files, setFiles] = useState([]);
   const [editing, setEditing] = useState(null);
+  const [editingImages, setEditingImages] = useState([]);
   const [del, setDel] = useState(null);
+  const [imgDel, setImgDel] = useState(null);
   const [cities, setCities] = useState([]);
 
-  const load = () => {
-    api.get('/venues/admin', { params: { q, page, limit: 10 } }).then((r) => setData(r.data));
-  };
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const r = await api.get('/venues/admin', {
+        params: {
+          q: q || undefined,
+          type: typeFilter || undefined,
+          page,
+          limit: 10,
+        },
+      });
+      setData(r.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load venues');
+    } finally {
+      setLoading(false);
+    }
+  }, [q, typeFilter, page]);
+
   useEffect(() => {
     load();
-  }, [q, page]);
+  }, [load]);
+
   useEffect(() => {
-    api.get('/cities/admin').then((r) => setCities(r.data)).catch(() => {});
+    api
+      .get('/cities/admin')
+      .then((r) => setCities(Array.isArray(r.data) ? r.data : []))
+      .catch(() => {});
   }, []);
 
-  const submit = async (e) => {
-    e.preventDefault();
-    try {
-      const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-      files.forEach((f) => fd.append('images', f));
-      if (editing) await api.put(`/venues/admin/${editing}`, fd);
-      else await api.post('/venues/admin', fd);
-      toast.success('Venue saved');
-      setForm(empty);
-      setFiles([]);
-      setEditing(null);
-      load();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Save failed');
-    }
+  const closeModal = () => {
+    setModalOpen(false);
+    setForm(empty);
+    setFiles([]);
+    setEditing(null);
+    setEditingImages([]);
+  };
+
+  const openNew = () => {
+    setForm(empty);
+    setFiles([]);
+    setEditing(null);
+    setEditingImages([]);
+    setModalOpen(true);
   };
 
   const edit = (v) => {
     setEditing(v._id);
+    setEditingImages(v.images || []);
+    setFiles([]);
     setForm({
-      name: v.name,
-      type: v.type,
-      city: v.city,
-      address: v.address,
-      lat: v.lat,
-      lng: v.lng,
-      description: v.description,
-      pricePerPlate: v.pricePerPlate,
-      priceStarting: v.priceStarting,
-      capacityMin: v.capacityMin,
-      capacityMax: v.capacityMax,
-      rooms: v.rooms,
+      name: v.name || '',
+      type: v.type || 'hotel',
+      city: v.city || '',
+      address: v.address || '',
+      lat: v.lat ?? 26.91,
+      lng: v.lng ?? 75.78,
+      description: v.description || '',
+      pricePerPlate: v.pricePerPlate ?? 0,
+      priceStarting: v.priceStarting ?? 0,
+      capacityMin: v.capacityMin ?? 50,
+      capacityMax: v.capacityMax ?? 400,
+      rooms: v.rooms ?? 10,
       amenities: (v.amenities || []).join(', '),
-      rating: v.rating,
-      featured: v.featured,
-      active: v.active,
+      rating: v.rating ?? 4.5,
+      featured: !!v.featured,
+      active: v.active !== false,
     });
+    setModalOpen(true);
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim()) {
+      toast.error('Venue name is required');
+      return;
+    }
+    if (!form.city) {
+      toast.error('Please select a city');
+      return;
+    }
+    if (Number(form.priceStarting) < 0 || Number(form.pricePerPlate) < 0) {
+      toast.error('Prices cannot be negative');
+      return;
+    }
+    if (Number(form.capacityMin) < 0 || Number(form.capacityMax) < Number(form.capacityMin)) {
+      toast.error('Max capacity must be greater than or equal to min capacity');
+      return;
+    }
+    if (Number(form.rating) < 0 || Number(form.rating) > 5) {
+      toast.error('Rating must be between 0 and 5');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      const payload = {
+        ...form,
+        name: form.name.trim(),
+        address: (form.address || '').trim(),
+        description: (form.description || '').trim(),
+        amenities: form.amenities || '',
+      };
+      Object.entries(payload).forEach(([k, v]) => fd.append(k, v ?? ''));
+      files.forEach((f) => fd.append('images', f));
+
+      if (editing) {
+        await api.put(`/venues/admin/${editing}`, fd);
+        toast.success('Venue updated');
+      } else {
+        await api.post('/venues/admin', fd);
+        toast.success('Venue created');
+      }
+      closeModal();
+      load();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Save failed');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const remove = async () => {
     try {
       await api.delete(`/venues/admin/${del}`);
-      toast.success('Deleted');
+      toast.success('Venue deleted');
+      if (editing === del) closeModal();
       setDel(null);
       load();
     } catch (err) {
@@ -95,95 +180,348 @@ export default function VenuesAdmin() {
   };
 
   const toggle = async (id, field, value) => {
-    await api.patch(`/venues/admin/${id}/toggle`, { [field]: value });
-    load();
+    try {
+      await api.patch(`/venues/admin/${id}/toggle`, { [field]: value });
+      toast.success(`Venue ${field} updated`);
+      load();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Update failed');
+    }
   };
 
-  const deleteImg = async (venueId, imageId) => {
-    await api.delete(`/venues/admin/${venueId}/images/${imageId}`);
-    load();
+  const confirmDeleteImg = async () => {
+    if (!imgDel) return;
+    try {
+      const res = await api.delete(`/venues/admin/${imgDel.venueId}/images/${imgDel.imageId}`);
+      toast.success('Image deleted');
+      if (editing === imgDel.venueId) {
+        setEditingImages(res.data?.images || []);
+      }
+      setImgDel(null);
+      load();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete image');
+    }
   };
+
+  const cityOptions =
+    form.city && !cities.some((c) => c.name === form.city)
+      ? [{ _id: 'current-city', name: form.city }, ...cities]
+      : cities;
 
   return (
     <div>
-      <h1 className="font-playfair text-3xl text-maroon">Venues</h1>
-      <input className="mt-4 max-w-sm" placeholder="Search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-      <div className="mt-4 overflow-x-auto rounded-2xl bg-white p-4">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>City</th>
-              <th>Active</th>
-              <th>Featured</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.map((v) => (
-              <tr key={v._id} className="border-t align-top">
-                <td className="py-2">
-                  {v.name}
-                  <div className="mt-1 flex gap-1">
-                    {(v.images || []).slice(0, 3).map((img) => (
-                      <button key={img._id} type="button" onClick={() => deleteImg(v._id, img._id)} title="Delete image">
-                        <img src={mediaUrl(img.url)} alt="" className="h-10 w-10 rounded object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                </td>
-                <td>{v.city}</td>
-                <td>
-                  <input type="checkbox" checked={v.active} onChange={(e) => toggle(v._id, 'active', e.target.checked)} />
-                </td>
-                <td>
-                  <input type="checkbox" checked={v.featured} onChange={(e) => toggle(v._id, 'featured', e.target.checked)} />
-                </td>
-                <td className="space-x-2">
-                  <button className="text-maroon" onClick={() => edit(v)}>Edit</button>
-                  <button className="text-wine" onClick={() => setDel(v._id)}>Delete</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <Pagination page={data.page} pages={data.pages} onPage={setPage} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-playfair text-3xl text-maroon">Venues</h1>
+        <button type="button" className="btn-primary" onClick={openNew}>
+          + Add venue
+        </button>
       </div>
 
-      <form onSubmit={submit} className="mt-8 grid gap-3 rounded-2xl bg-white p-6 md:grid-cols-2">
-        <h2 className="font-playfair text-2xl md:col-span-2">{editing ? 'Edit venue' : 'New venue'}</h2>
-        <input required placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <input
+          className="max-w-sm"
+          placeholder="Search by name or city"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
+        />
+        <select
+          className="max-w-xs"
+          value={typeFilter}
+          onChange={(e) => {
+            setTypeFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All types</option>
           <option value="hotel">Hotel</option>
           <option value="fort-heritage-resort">Fort / Heritage / Resort</option>
         </select>
-        <select required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
-          <option value="">City</option>
-          {cities.map((c) => (
-            <option key={c._id}>{c.name}</option>
-          ))}
-        </select>
-        <input placeholder="Address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-        <input type="number" step="any" placeholder="Lat" value={form.lat} onChange={(e) => setForm({ ...form, lat: e.target.value })} />
-        <input type="number" step="any" placeholder="Lng" value={form.lng} onChange={(e) => setForm({ ...form, lng: e.target.value })} />
-        <input type="number" placeholder="Starting price" value={form.priceStarting} onChange={(e) => setForm({ ...form, priceStarting: e.target.value })} />
-        <input type="number" placeholder="Per plate" value={form.pricePerPlate} onChange={(e) => setForm({ ...form, pricePerPlate: e.target.value })} />
-        <input type="number" placeholder="Min capacity" value={form.capacityMin} onChange={(e) => setForm({ ...form, capacityMin: e.target.value })} />
-        <input type="number" placeholder="Max capacity" value={form.capacityMax} onChange={(e) => setForm({ ...form, capacityMax: e.target.value })} />
-        <input type="number" placeholder="Rooms" value={form.rooms} onChange={(e) => setForm({ ...form, rooms: e.target.value })} />
-        <input type="number" step="0.1" placeholder="Rating" value={form.rating} onChange={(e) => setForm({ ...form, rating: e.target.value })} />
-        <input className="md:col-span-2" placeholder="Amenities (comma)" value={form.amenities} onChange={(e) => setForm({ ...form, amenities: e.target.value })} />
-        <textarea className="md:col-span-2" rows={4} placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        <label className="text-sm">
-          Featured <input type="checkbox" checked={!!form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} />
-        </label>
-        <label className="text-sm">
-          Active <input type="checkbox" checked={!!form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
-        </label>
-        <input className="md:col-span-2" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setFiles([...e.target.files])} />
-        <button className="btn-primary w-fit">{editing ? 'Update' : 'Create'}</button>
-      </form>
-      <ConfirmDialog open={!!del} onClose={() => setDel(null)} onConfirm={remove} />
+      </div>
+
+      {error && (
+        <div className="mt-4 flex items-center justify-between rounded-2xl border border-maroon/30 bg-white p-4 text-sm text-maroon">
+          <span>{error}</span>
+          <button type="button" className="btn-outline px-4 py-1.5 text-xs" onClick={load}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <Spinner />
+      ) : data.items.length === 0 ? (
+        <div className="mt-4">
+          <EmptyState title="No venues found" text="Try adjusting your search or add a new venue." />
+        </div>
+      ) : (
+        <div className="mt-4 overflow-x-auto rounded-2xl bg-white p-4 shadow-card">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="text-wine/70">
+                <th className="py-2">Name</th>
+                <th>City</th>
+                <th>Active</th>
+                <th>Featured</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((v) => (
+                <tr key={v._id} className="border-t align-top">
+                  <td className="py-3 pr-3">
+                    <p className="font-medium text-maroon">{v.name}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {(v.images || []).slice(0, 4).map((img) => (
+                        <div key={img._id} className="relative">
+                          <img
+                            src={mediaUrl(img.url)}
+                            alt={v.name}
+                            onError={onImgError}
+                            className="h-11 w-11 rounded object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setImgDel({ venueId: v._id, imageId: img._id })}
+                            title="Delete image"
+                            aria-label="Delete image"
+                            className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-maroon text-[11px] leading-none text-cream shadow hover:bg-wine"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="py-3 pr-3">{v.city}</td>
+                  <td className="py-3 pr-3">
+                    <input
+                      type="checkbox"
+                      className="w-auto cursor-pointer"
+                      checked={!!v.active}
+                      onChange={(e) => toggle(v._id, 'active', e.target.checked)}
+                    />
+                  </td>
+                  <td className="py-3 pr-3">
+                    <input
+                      type="checkbox"
+                      className="w-auto cursor-pointer"
+                      checked={!!v.featured}
+                      onChange={(e) => toggle(v._id, 'featured', e.target.checked)}
+                    />
+                  </td>
+                  <td className="space-x-3 whitespace-nowrap py-3">
+                    <button type="button" className="text-maroon hover:underline" onClick={() => edit(v)}>
+                      Edit
+                    </button>
+                    <button type="button" className="text-wine hover:underline" onClick={() => setDel(v._id)}>
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Pagination page={data.page} pages={data.pages} onPage={setPage} />
+        </div>
+      )}
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-card">
+            <div className="flex items-center justify-between">
+              <h2 className="font-playfair text-2xl text-maroon">
+                {editing ? 'Edit venue' : 'New venue'}
+              </h2>
+              <button
+                type="button"
+                className="text-sm text-wine/70 hover:text-maroon"
+                onClick={closeModal}
+              >
+                Close
+              </button>
+            </div>
+
+            <form noValidate onSubmit={submit} className="mt-4 grid gap-3 md:grid-cols-2">
+              <input
+                required
+                placeholder="Name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+                <option value="hotel">Hotel</option>
+                <option value="fort-heritage-resort">Fort / Heritage / Resort</option>
+              </select>
+              <select required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+                <option value="">City</option>
+                {cityOptions.map((c) => (
+                  <option key={c._id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                placeholder="Address"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+              <input
+                type="number"
+                step="any"
+                placeholder="Lat"
+                value={form.lat}
+                onChange={(e) => setForm({ ...form, lat: e.target.value })}
+              />
+              <input
+                type="number"
+                step="any"
+                placeholder="Lng"
+                value={form.lng}
+                onChange={(e) => setForm({ ...form, lng: e.target.value })}
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Starting price"
+                value={form.priceStarting}
+                onChange={(e) => setForm({ ...form, priceStarting: e.target.value })}
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Per plate"
+                value={form.pricePerPlate}
+                onChange={(e) => setForm({ ...form, pricePerPlate: e.target.value })}
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Min capacity"
+                value={form.capacityMin}
+                onChange={(e) => setForm({ ...form, capacityMin: e.target.value })}
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Max capacity"
+                value={form.capacityMax}
+                onChange={(e) => setForm({ ...form, capacityMax: e.target.value })}
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Rooms"
+                value={form.rooms}
+                onChange={(e) => setForm({ ...form, rooms: e.target.value })}
+              />
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                placeholder="Rating"
+                value={form.rating}
+                onChange={(e) => setForm({ ...form, rating: e.target.value })}
+              />
+              <input
+                className="md:col-span-2"
+                placeholder="Amenities (comma separated)"
+                value={form.amenities}
+                onChange={(e) => setForm({ ...form, amenities: e.target.value })}
+              />
+              <textarea
+                className="md:col-span-2"
+                rows={4}
+                placeholder="Description"
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              />
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="w-auto"
+                  checked={!!form.featured}
+                  onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                />
+                Featured
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="w-auto"
+                  checked={!!form.active}
+                  onChange={(e) => setForm({ ...form, active: e.target.checked })}
+                />
+                Active
+              </label>
+
+              {editing && editingImages.length > 0 && (
+                <div className="md:col-span-2">
+                  <p className="mb-2 text-xs font-medium text-wine/70">Current images (click × to delete)</p>
+                  <div className="flex flex-wrap gap-2">
+                    {editingImages.map((img) => (
+                      <div key={img._id} className="relative">
+                        <img
+                          src={mediaUrl(img.url)}
+                          alt=""
+                          onError={onImgError}
+                          className="h-16 w-16 rounded-lg object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setImgDel({ venueId: editing, imageId: img._id })}
+                          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-maroon text-xs text-cream hover:bg-wine"
+                          title="Delete image"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="md:col-span-2">
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setFiles([...e.target.files])}
+                />
+                {files.length > 0 && (
+                  <p className="mt-1 text-xs text-wine/70">{files.length} new image(s) selected</p>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 md:col-span-2">
+                <button type="button" className="btn-outline" onClick={closeModal}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary" disabled={saving}>
+                  {saving ? 'Saving…' : editing ? 'Update venue' : 'Create venue'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={!!del}
+        title="Delete this venue?"
+        onClose={() => setDel(null)}
+        onConfirm={remove}
+      />
+      <ConfirmDialog
+        open={!!imgDel}
+        title="Delete this image?"
+        onClose={() => setImgDel(null)}
+        onConfirm={confirmDeleteImg}
+      />
     </div>
   );
 }

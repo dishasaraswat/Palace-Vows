@@ -41,3 +41,16 @@
 - [x] Users (`/admin/users` + `UsersAdmin.jsx` + `/api/users/admin*`) — **DONE**
 - [x] Cities (`/admin/cities` + `CitiesAdmin.jsx` + `/api/cities/admin*`) — **DONE**
 - [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`) — **DONE**
+
+## Tested
+- **Admin Auth & Routes** (`/api/auth/admin/login` + all `/admin` APIs) — **PASS**
+- **Dashboard** (`/api/admin/dashboard`) — **PASS**
+- **Venues CRUD, toggles & image upload/delete** (`/api/venues/admin*`) — **PASS**
+- **Vendors CRUD, toggles & image upload/delete** (`/api/vendors/admin*`) — **PASS**
+- **Applications list, approve (creates vendor) & reject** (`/api/applications/admin*`) — **PASS**
+- **Enquiries list, kind/status filter, status change & delete** (`/api/enquiries/admin*`) — **PASS**
+- **Contact messages list, mark read & delete** (`/api/contact/admin*`) — **PASS**
+- **Users list, block/unblock & blocked login rejection** (`/api/users/admin*`, `/api/auth/login`) — **PASS**
+- **Cities create, edit, active toggle & delete** (`/api/cities/admin*`) — **PASS**
+- **Settings update & public API verification** (`/api/settings/admin`, `/api/settings`) — **PASS**
+- **Seed image URLs (26/26 verified HTTP 200) & client build** (`npm run seed`, `npm run build`) — **PASS**

@@ -19,7 +19,10 @@ const update = asyncHandler(async (req, res) => {
   if (address !== undefined) s.address = address;
   if (whatsapp !== undefined) s.whatsapp = whatsapp;
   if (mapEmbed !== undefined) s.mapEmbed = mapEmbed;
-  if (socials) s.socials = { ...s.socials, ...socials };
+  if (socials) {
+    const currentSocials = s.socials?.toObject ? s.socials.toObject() : s.socials || {};
+    s.socials = { ...currentSocials, ...socials };
+  }
   await s.save();
   res.json(s);
 });

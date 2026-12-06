@@ -30,36 +30,16 @@ export default function EnquiriesAdmin() {
     setLoading(true);
     setError('');
     try {
-      if (kind) {
-        const r = await api.get('/enquiries/admin', {
-          params: {
-            q: q || undefined,
-            status: status || undefined,
-            page: 1,
-            limit: 50,
-          },
-        });
-        const filtered = (r.data.items || []).filter((item) => item.kind === kind);
-        const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-        const safePage = Math.min(page, pages);
-        const start = (safePage - 1) * PAGE_SIZE;
-        setData({
-          items: filtered.slice(start, start + PAGE_SIZE),
-          page: safePage,
-          pages,
-          total: filtered.length,
-        });
-      } else {
-        const r = await api.get('/enquiries/admin', {
-          params: {
-            q: q || undefined,
-            status: status || undefined,
-            page,
-            limit: PAGE_SIZE,
-          },
-        });
-        setData(r.data);
-      }
+      const r = await api.get('/enquiries/admin', {
+        params: {
+          q: q || undefined,
+          kind: kind || undefined,
+          status: status || undefined,
+          page,
+          limit: PAGE_SIZE,
+        },
+      });
+      setData(r.data);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load enquiries');
     } finally {

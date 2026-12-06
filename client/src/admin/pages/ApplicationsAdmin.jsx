@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import api, { mediaUrl } from '../../api/axios';
+import api, { mediaUrl, onImgError } from '../../api/axios';
 import EmptyState from '../../components/EmptyState';
 import Pagination from '../../components/Pagination';
 import Spinner from '../../components/Spinner';
@@ -210,6 +210,7 @@ export default function ApplicationsAdmin() {
               <img
                 src={mediaUrl(selected.image.url)}
                 alt={selected.businessName}
+                onError={onImgError}
                 className="mt-4 h-48 w-full rounded-xl object-cover"
               />
             )}

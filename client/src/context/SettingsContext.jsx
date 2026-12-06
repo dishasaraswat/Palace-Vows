@@ -14,10 +14,15 @@ export function SettingsProvider({ children }) {
   });
 
   useEffect(() => {
-    api
-      .get('/settings')
-      .then((res) => setSettings(res.data))
-      .catch(() => {});
+    const load = () => {
+      api
+        .get('/settings')
+        .then((res) => setSettings(res.data))
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener('ce-settings-updated', load);
+    return () => window.removeEventListener('ce-settings-updated', load);
   }, []);
 
   return <SettingsContext.Provider value={settings}>{children}</SettingsContext.Provider>;

@@ -9,7 +9,7 @@ import LazyImage from '../components/LazyImage';
 import VenueCard from '../components/VenueCard';
 import EnquiryForm from '../components/EnquiryForm';
 import { useWishlist } from '../context/WishlistContext';
-import { mediaUrl } from '../api/axios';
+import { mediaUrl, onImgError } from '../api/axios';
 
 export default function VenueDetail() {
   const { slug } = useParams();
@@ -57,7 +57,7 @@ export default function VenueDetail() {
           <button className="absolute right-6 top-6 text-white" onClick={() => setLight(null)}>
             <X />
           </button>
-          <img src={light} alt="" className="max-h-[90vh] max-w-full rounded-xl" />
+          <img src={light} alt="" onError={onImgError} className="max-h-[90vh] max-w-full rounded-xl" />
         </div>
       )}
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]">

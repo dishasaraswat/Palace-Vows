@@ -18,6 +18,7 @@ const mine = asyncHandler(async (req, res) => {
 const listAdmin = asyncHandler(async (req, res) => {
   const { page, limit, skip } = paginate(req.query);
   const filter = {};
+  if (req.query.kind) filter.kind = req.query.kind;
   if (req.query.status) filter.status = req.query.status;
   if (req.query.q) {
     filter.$or = [

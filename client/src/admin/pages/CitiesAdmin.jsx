@@ -16,6 +16,7 @@ export default function CitiesAdmin() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState('');
   const [active, setActive] = useState(true);
   const [editing, setEditing] = useState(null);
@@ -50,10 +51,25 @@ export default function CitiesAdmin() {
   const safePage = Math.min(page, pages);
   const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const resetForm = () => {
+  const closeModal = () => {
+    setModalOpen(false);
     setName('');
     setActive(true);
     setEditing(null);
+  };
+
+  const openNew = () => {
+    setName('');
+    setActive(true);
+    setEditing(null);
+    setModalOpen(true);
+  };
+
+  const edit = (city) => {
+    setEditing(city._id);
+    setName(city.name || '');
+    setActive(city.active !== false);
+    setModalOpen(true);
   };
 
   const submit = async (e) => {
@@ -73,19 +89,13 @@ export default function CitiesAdmin() {
         await api.post('/cities/admin', { name: trimmed });
         toast.success('City added');
       }
-      resetForm();
+      closeModal();
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Save failed');
     } finally {
       setSaving(false);
     }
-  };
-
-  const edit = (city) => {
-    setEditing(city._id);
-    setName(city.name || '');
-    setActive(city.active !== false);
   };
 
   const toggleActive = async (city) => {
@@ -102,7 +112,7 @@ export default function CitiesAdmin() {
     try {
       await api.delete(`/cities/admin/${del}`);
       toast.success('City deleted');
-      if (editing === del) resetForm();
+      if (editing === del) closeModal();
       setDel(null);
       load();
     } catch (err) {
@@ -112,7 +122,12 @@ export default function CitiesAdmin() {
 
   return (
     <div>
-      <h1 className="font-playfair text-3xl text-maroon">Cities</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-playfair text-3xl text-maroon">Cities</h1>
+        <button type="button" className="btn-primary" onClick={openNew}>
+          + Add city
+        </button>
+      </div>
 
       <input
         className="mt-4 max-w-sm"
@@ -137,7 +152,7 @@ export default function CitiesAdmin() {
         <Spinner />
       ) : pageItems.length === 0 ? (
         <div className="mt-4">
-          <EmptyState title="No cities found" text="Add Rajasthan wedding destinations below." />
+          <EmptyState title="No cities found" text="Add Rajasthan wedding destinations." />
         </div>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-2xl bg-white p-4 shadow-card">
@@ -183,36 +198,52 @@ export default function CitiesAdmin() {
         </div>
       )}
 
-      <form onSubmit={submit} className="mt-8 grid max-w-xl gap-3 rounded-2xl bg-white p-6 shadow-card">
-        <div className="flex items-center justify-between">
-          <h2 className="font-playfair text-2xl text-maroon">{editing ? 'Edit city' : 'Add city'}</h2>
-          {editing && (
-            <button type="button" className="btn-outline px-4 py-1.5 text-xs" onClick={resetForm}>
-              Cancel edit
-            </button>
-          )}
+      {modalOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-card">
+            <div className="flex items-center justify-between">
+              <h2 className="font-playfair text-2xl text-maroon">
+                {editing ? 'Edit city' : 'Add city'}
+              </h2>
+              <button
+                type="button"
+                className="text-sm text-wine/70 hover:text-maroon"
+                onClick={closeModal}
+              >
+                Close
+              </button>
+            </div>
+
+            <form noValidate onSubmit={submit} className="mt-4 grid gap-3">
+              <input
+                required
+                placeholder="City name (e.g., Jaipur)"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              {editing && (
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="w-auto"
+                    checked={!!active}
+                    onChange={(e) => setActive(e.target.checked)}
+                  />
+                  Active
+                </label>
+              )}
+              <div className="mt-2 flex justify-end gap-2">
+                <button type="button" className="btn-outline" onClick={closeModal}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary" disabled={saving}>
+                  {saving ? 'Saving…' : editing ? 'Update city' : 'Add city'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-        <input
-          required
-          placeholder="City name (e.g., Jaipur)"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        {editing && (
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="w-auto"
-              checked={!!active}
-              onChange={(e) => setActive(e.target.checked)}
-            />
-            Active
-          </label>
-        )}
-        <button className="btn-primary w-fit" disabled={saving}>
-          {saving ? 'Saving…' : editing ? 'Update city' : 'Add city'}
-        </button>
-      </form>
+      )}
 
       <ConfirmDialog
         open={!!del}

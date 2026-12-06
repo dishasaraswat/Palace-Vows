@@ -63,6 +63,11 @@ export default function Footer() {
                 Facebook
               </a>
             )}
+            {s.socials?.youtube && (
+              <a href={s.socials.youtube} target="_blank" rel="noreferrer">
+                YouTube
+              </a>
+            )}
           </div>
         </div>
       </div>

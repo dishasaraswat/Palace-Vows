@@ -65,6 +65,18 @@ export default function SettingsAdmin() {
       toast.error('Address is required');
       return;
     }
+    const urlFields = [
+      ['Instagram URL', form.socials.instagram.trim()],
+      ['Facebook URL', form.socials.facebook.trim()],
+      ['YouTube URL', form.socials.youtube.trim()],
+      ['Map Embed URL', form.mapEmbed.trim()],
+    ];
+    for (const [label, val] of urlFields) {
+      if (val && !/^https?:\/\/.+/i.test(val)) {
+        toast.error(`${label} must start with http:// or https://`);
+        return;
+      }
+    }
 
     setSaving(true);
     try {
@@ -95,6 +107,7 @@ export default function SettingsAdmin() {
         mapEmbed: d.mapEmbed || '',
       });
       toast.success('Settings saved');
+      window.dispatchEvent(new Event('ce-settings-updated'));
     } catch (err) {
       toast.error(err.response?.data?.message || 'Save failed');
     } finally {
@@ -120,7 +133,7 @@ export default function SettingsAdmin() {
         </div>
       )}
 
-      <form onSubmit={submit} className="mt-6 grid max-w-2xl gap-4 rounded-2xl bg-white p-6 shadow-card">
+      <form noValidate onSubmit={submit} className="mt-6 grid max-w-2xl gap-4 rounded-2xl bg-white p-6 shadow-card">
         <div>
           <label className="mb-1 block text-xs font-medium text-wine/70">Phone</label>
           <input
