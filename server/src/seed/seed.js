@@ -1,11 +1,15 @@
 require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const { makeSlug } = require('../utils/slugify');
 const User = require('../models/User');
 const City = require('../models/City');
 const Venue = require('../models/Venue');
 const Vendor = require('../models/Vendor');
 const Settings = require('../models/Settings');
+const Enquiry = require('../models/Enquiry');
+const ContactMessage = require('../models/ContactMessage');
+const VendorApplication = require('../models/VendorApplication');
 
 const CITIES = [
   'Jaipur',
@@ -507,6 +511,201 @@ async function seed() {
     { upsert: true, new: true }
   );
   console.log('Settings upserted');
+
+  // Demo Users
+  const demoPasswordHash = await bcrypt.hash('Demo@12345', 10);
+  const DEMO_USERS = [
+    { name: 'Ananya Rathore', email: 'demo1@example.com', phone: '9829011001', blocked: false },
+    { name: 'Kabir Singhania', email: 'demo2@example.com', phone: '9829011002', blocked: false },
+    { name: 'Meera Shekhawat', email: 'demo3@example.com', phone: '9829011003', blocked: false },
+    { name: 'Rohan Gehlot', email: 'demo4@example.com', phone: '9829011004', blocked: true },
+  ];
+  const demoUsers = [];
+  for (const u of DEMO_USERS) {
+    const doc = await User.findOneAndUpdate(
+      { email: u.email },
+      {
+        name: u.name,
+        email: u.email,
+        phone: u.phone,
+        password: demoPasswordHash,
+        role: 'user',
+        blocked: u.blocked,
+      },
+      { upsert: true, new: true }
+    );
+    demoUsers.push(doc);
+  }
+  console.log('Demo users upserted:', demoUsers.length);
+
+  // Demo Enquiries (2 venues + 2 vendors)
+  const sampleVenues = await Venue.find({ slug: { $in: ['suryagarh-courtyard', 'lake-marigold-house'] } });
+  const sampleVendors = await Vendor.find({ slug: { $in: ['aarohi-frames', 'kesariya-boxes'] } });
+  const v1 = sampleVenues[0] || (await Venue.findOne());
+  const v2 = sampleVenues[1] || v1;
+  const d1 = sampleVendors[0] || (await Vendor.findOne());
+  const d2 = sampleVendors[1] || d1;
+
+  const DEMO_ENQUIRIES = [
+    {
+      user: demoUsers[0]._id,
+      kind: 'venue',
+      targetId: v1._id,
+      targetName: v1.name,
+      name: demoUsers[0].name,
+      email: demoUsers[0].email,
+      phone: demoUsers[0].phone,
+      eventDate: new Date('2027-02-14T00:00:00.000Z'),
+      guests: 250,
+      message: 'Looking for a 2-day palace buyout for pheras and sangeet in February.',
+      status: 'new',
+    },
+    {
+      user: demoUsers[1]._id,
+      kind: 'venue',
+      targetId: v2._id,
+      targetName: v2.name,
+      name: demoUsers[1].name,
+      email: demoUsers[1].email,
+      phone: demoUsers[1].phone,
+      eventDate: new Date('2027-03-18T00:00:00.000Z'),
+      guests: 180,
+      message: 'Please share room tariff and lakeside courtyard availability for mid-March.',
+      status: 'contacted',
+    },
+    {
+      user: demoUsers[2]._id,
+      kind: 'vendor',
+      targetId: d1._id,
+      targetName: d1.name,
+      name: demoUsers[2].name,
+      email: demoUsers[2].email,
+      phone: demoUsers[2].phone,
+      eventDate: new Date('2027-04-09T00:00:00.000Z'),
+      guests: 200,
+      message: 'Interested in candid + film wedding photography coverage across 3 events.',
+      status: 'closed',
+    },
+    {
+      user: demoUsers[0]._id,
+      kind: 'vendor',
+      targetId: d2._id,
+      targetName: d2.name,
+      name: demoUsers[0].name,
+      email: demoUsers[0].email,
+      phone: demoUsers[0].phone,
+      eventDate: new Date('2027-11-22T00:00:00.000Z'),
+      guests: 300,
+      message: 'Need 300 customized Rajasthani welcome hamper boxes with brass accents.',
+      status: 'new',
+    },
+  ];
+  for (const e of DEMO_ENQUIRIES) {
+    await Enquiry.findOneAndUpdate(
+      { email: e.email, kind: e.kind, targetId: e.targetId },
+      e,
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Demo enquiries upserted:', DEMO_ENQUIRIES.length);
+
+  // Demo Contact Messages (2 read, 2 unread)
+  const DEMO_MESSAGES = [
+    {
+      name: 'Ananya Rathore',
+      email: 'demo1@example.com',
+      phone: '9829011001',
+      subject: 'Destination wedding consultation in Jaipur',
+      message: 'Hello team, we are planning a 3-day winter wedding in Jaipur and need venue shortlist help.',
+      read: false,
+      user: demoUsers[0]._id,
+    },
+    {
+      name: 'Kabir Singhania',
+      email: 'demo2@example.com',
+      phone: '9829011002',
+      subject: 'Udaipur boat baraat logistics',
+      message: 'Can your concierge advise on lakeside properties that permit evening folk music until 10 PM?',
+      read: false,
+      user: demoUsers[1]._id,
+    },
+    {
+      name: 'Meera Shekhawat',
+      email: 'demo3@example.com',
+      phone: '9829011003',
+      subject: 'Custom guest favor packaging query',
+      message: 'We loved the Mewar hamper options and wanted to know lead times for 250 boxes.',
+      read: true,
+      user: demoUsers[2]._id,
+    },
+    {
+      name: 'Vikramaditya Joshi',
+      email: 'demo5@example.com',
+      phone: '9829011005',
+      subject: 'Jodhpur heritage fort walkthrough',
+      message: 'Visiting Jodhpur next weekend; would love to schedule property tours with your planner.',
+      read: true,
+    },
+  ];
+  for (const m of DEMO_MESSAGES) {
+    await ContactMessage.findOneAndUpdate(
+      { email: m.email, subject: m.subject },
+      m,
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Demo messages upserted:', DEMO_MESSAGES.length);
+
+  // Demo Vendor Applications (2 pending, 1 rejected)
+  const DEMO_APPLICATIONS = [
+    {
+      businessName: 'Rajputana Lens Collective',
+      category: 'photographer',
+      owner: 'Devansh Bhati',
+      phone: '9829022001',
+      email: 'demo-app1@example.com',
+      city: 'Jaipur',
+      portfolioLink: 'https://example.com/rajputana-lens',
+      description: 'Editorial wedding photography and super-8 film coverage across Rajasthan forts.',
+      image: { url: IMG.photo1, publicId: '' },
+      status: 'pending',
+      user: demoUsers[0]._id,
+    },
+    {
+      businessName: 'Pink City Mithai & Favors',
+      category: 'wedding-favor',
+      owner: 'Nandini Khandelwal',
+      phone: '9829022002',
+      email: 'demo-app2@example.com',
+      city: 'Udaipur',
+      portfolioLink: 'https://example.com/pinkcity-favors',
+      description: 'Hand-painted wooden boxes, saffron treats, and block-print potlis for guests.',
+      image: { url: IMG.favor1, publicId: '' },
+      status: 'pending',
+      user: demoUsers[1]._id,
+    },
+    {
+      businessName: 'Thar Twilight Studios',
+      category: 'photographer',
+      owner: 'Arjun Paliwal',
+      phone: '9829022003',
+      email: 'demo-app3@example.com',
+      city: 'Jodhpur',
+      portfolioLink: 'https://example.com/thar-twilight',
+      description: 'Pre-wedding desert shoots and destination ceremony documentation.',
+      image: { url: IMG.photo3, publicId: '' },
+      status: 'rejected',
+      user: demoUsers[2]._id,
+    },
+  ];
+  for (const a of DEMO_APPLICATIONS) {
+    await VendorApplication.findOneAndUpdate(
+      { email: a.email, businessName: a.businessName },
+      a,
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Demo applications upserted:', DEMO_APPLICATIONS.length);
 
   await mongoose.disconnect();
   console.log('Seed complete');

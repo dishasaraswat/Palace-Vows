@@ -5,7 +5,7 @@
 - [x] Auth (`/api/auth`: register, login, admin login, me, profile, password) — **DONE**
 - [x] All REST APIs (auth, venues, vendors, applications, enquiries, contact, wishlist, cities, settings, users, upload, admin) — **DONE**
 - [x] Cloudinary upload (`/api/upload` & upload middleware on venues/vendors/applications) — **DONE**
-- [x] Seed script (`server/src/seed/seed.js`) — **DONE**
+- [x] Seed script (`server/src/seed/seed.js`) — **DONE** (includes idempotent demo users, enquiries, messages, and applications)
 - [x] Error handling (`notFound`, `errorHandler`, `validate`, `asyncHandler`) — **DONE**
 - [x] Health check (`GET /health`) — **DONE**
 
