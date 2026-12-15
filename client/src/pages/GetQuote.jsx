@@ -54,6 +54,7 @@ export default function GetQuote() {
   const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
     `Hi Palace Vows, I would like a free wedding quote${initialVenue ? ` for ${initialVenue}` : ''}.`
   )}`;
+  const useGoogleForm = s.quoteFormMode === 'google' && isValidGoogleFormUrl(s.googleFormUrl);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -108,119 +109,123 @@ export default function GetQuote() {
 
       <div className="mx-auto max-w-6xl px-4 py-12">
         <div className="grid gap-10 lg:grid-cols-[1.25fr_0.75fr]">
-          <div className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
-            <h2 className="font-playfair text-2xl text-maroon">Quick Quote Request</h2>
-            <p className="mt-1 text-sm text-wine/70">
-              {initialVenue
-                ? `Tailored quote request for ${initialVenue}`
-                : 'Tell us what you are imagining — we will shortlist matching palaces and hotels.'}
-            </p>
+          {useGoogleForm ? (
+            <GoogleFormEmbed url={s.googleFormUrl} title={s.googleFormTitle} />
+          ) : (
+            <div className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
+              <h2 className="font-playfair text-2xl text-maroon">Quick Quote Request</h2>
+              <p className="mt-1 text-sm text-wine/70">
+                {initialVenue
+                  ? `Tailored quote request for ${initialVenue}`
+                  : 'Tell us what you are imagining — we will shortlist matching palaces and hotels.'}
+              </p>
 
-            {submitted ? (
-              <div className="mt-6 rounded-2xl border border-gold/40 bg-blush p-6 text-center">
-                <Sparkles className="mx-auto text-gold" size={32} />
-                <h3 className="mt-3 font-playfair text-2xl text-maroon">Thank you, {form.name || 'friend'}!</h3>
-                <p className="mt-2 text-sm text-wine/80">
-                  Your request has been saved with our Jaipur planning desk. Expect curated venue options within 24 hours.
-                </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-3">
-                  <button type="button" onClick={() => setSubmitted(false)} className="btn-outline text-xs">
-                    Send another request
-                  </button>
-                  <Link to="/venues" className="btn-primary text-xs">
-                    Browse Venues
-                  </Link>
+              {submitted ? (
+                <div className="mt-6 rounded-2xl border border-gold/40 bg-blush p-6 text-center">
+                  <Sparkles className="mx-auto text-gold" size={32} />
+                  <h3 className="mt-3 font-playfair text-2xl text-maroon">Thank you, {form.name || 'friend'}!</h3>
+                  <p className="mt-2 text-sm text-wine/80">
+                    Your request has been saved with our Jaipur planning desk. Expect curated venue options within 24 hours.
+                  </p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <button type="button" onClick={() => setSubmitted(false)} className="btn-outline text-xs">
+                      Send another request
+                    </button>
+                    <Link to="/venues" className="btn-primary text-xs">
+                      Browse Venues
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <form onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Full Name *</label>
-                  <input
-                    required
-                    placeholder="Your name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Phone / WhatsApp *</label>
-                  <input
-                    required
-                    placeholder="+91 98765 43210"
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Email</label>
-                  <input
-                    type="email"
-                    placeholder="you@example.com"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Preferred City</label>
-                  <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
-                    <option value="">Any Rajasthan City</option>
-                    {cities.map((c) => (
-                      <option key={c._id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Wedding Month / Dates</label>
-                  <input
-                    placeholder="e.g. November 2026"
-                    value={form.month}
-                    onChange={(e) => setForm({ ...form, month: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Estimated Guests</label>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="e.g. 200"
-                    value={form.guests}
-                    onChange={(e) => setForm({ ...form, guests: e.target.value })}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Budget Range</label>
-                  <select value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })}>
-                    <option value="">Select estimated budget</option>
-                    {initialBudget && !BUDGET_OPTIONS.includes(initialBudget) && (
-                      <option value={initialBudget}>{initialBudget}</option>
-                    )}
-                    {BUDGET_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-wine/75">Venue Preferences & Notes</label>
-                  <textarea
-                    rows={3}
-                    placeholder="Palace courtyard, lakeside pheras, number of nights, room count..."
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <button type="submit" disabled={busy} className="btn-primary w-full py-3">
-                    {busy ? 'Submitting…' : 'Get Free Quote'}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
+              ) : (
+                <form onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Full Name *</label>
+                    <input
+                      required
+                      placeholder="Your name"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Phone / WhatsApp *</label>
+                    <input
+                      required
+                      placeholder="+91 98765 43210"
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Email</label>
+                    <input
+                      type="email"
+                      placeholder="you@example.com"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Preferred City</label>
+                    <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+                      <option value="">Any Rajasthan City</option>
+                      {cities.map((c) => (
+                        <option key={c._id} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Wedding Month / Dates</label>
+                    <input
+                      placeholder="e.g. November 2026"
+                      value={form.month}
+                      onChange={(e) => setForm({ ...form, month: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Estimated Guests</label>
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="e.g. 200"
+                      value={form.guests}
+                      onChange={(e) => setForm({ ...form, guests: e.target.value })}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Budget Range</label>
+                    <select value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })}>
+                      <option value="">Select estimated budget</option>
+                      {initialBudget && !BUDGET_OPTIONS.includes(initialBudget) && (
+                        <option value={initialBudget}>{initialBudget}</option>
+                      )}
+                      {BUDGET_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Venue Preferences &amp; Notes</label>
+                    <textarea
+                      rows={3}
+                      placeholder="Palace courtyard, lakeside pheras, number of nights, room count..."
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <button type="submit" disabled={busy} className="btn-primary w-full py-3">
+                      {busy ? 'Submitting…' : 'Get Free Quote'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
 
           <aside className="space-y-6">
             <div className="rounded-3xl border border-gold/30 bg-blush p-6 shadow-card">
@@ -264,13 +269,6 @@ export default function GetQuote() {
             </div>
           </aside>
         </div>
-
-        {isValidGoogleFormUrl(s.googleFormUrl) && (
-          <section className="mt-12">
-            <h2 className="mb-4 font-playfair text-3xl text-maroon">Detailed Wedding Brief Form</h2>
-            <GoogleFormEmbed url={s.googleFormUrl} title={s.googleFormTitle} />
-          </section>
-        )}
       </div>
     </div>
   );

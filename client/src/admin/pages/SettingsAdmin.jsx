@@ -40,6 +40,7 @@ const empty = {
   mapEmbed: '',
   googleFormUrl: '',
   googleFormTitle: '',
+  quoteFormMode: 'builtin',
   happyCouples: 450,
   budgetTiers: DEFAULT_TIERS,
 };
@@ -69,6 +70,7 @@ export default function SettingsAdmin() {
         mapEmbed: d.mapEmbed || '',
         googleFormUrl: d.googleFormUrl || '',
         googleFormTitle: d.googleFormTitle || '',
+        quoteFormMode: d.quoteFormMode === 'google' ? 'google' : 'builtin',
         happyCouples: d.happyCouples ?? 450,
         budgetTiers: Array.isArray(d.budgetTiers) && d.budgetTiers.length > 0 ? d.budgetTiers : DEFAULT_TIERS,
       });
@@ -130,6 +132,7 @@ export default function SettingsAdmin() {
         mapEmbed: form.mapEmbed.trim(),
         googleFormUrl: form.googleFormUrl.trim(),
         googleFormTitle: form.googleFormTitle.trim(),
+        quoteFormMode: form.quoteFormMode === 'google' ? 'google' : 'builtin',
         happyCouples: Number(form.happyCouples) || 450,
         budgetTiers: form.budgetTiers.map((t) => ({
           name: String(t.name || '').trim(),
@@ -154,6 +157,7 @@ export default function SettingsAdmin() {
         mapEmbed: d.mapEmbed || '',
         googleFormUrl: d.googleFormUrl || '',
         googleFormTitle: d.googleFormTitle || '',
+        quoteFormMode: d.quoteFormMode === 'google' ? 'google' : 'builtin',
         happyCouples: d.happyCouples ?? 450,
         budgetTiers: Array.isArray(d.budgetTiers) && d.budgetTiers.length > 0 ? d.budgetTiers : DEFAULT_TIERS,
       });
@@ -275,6 +279,21 @@ export default function SettingsAdmin() {
         </div>
 
         <div className="grid gap-3 border-t border-blush pt-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-wine/70">Quote form type</label>
+            <select
+              value={form.quoteFormMode}
+              onChange={(e) => setForm({ ...form, quoteFormMode: e.target.value })}
+            >
+              <option value="builtin">Built-in Quote Form (saves to Admin Enquiries)</option>
+              <option value="google">Google Form (saves to Google Sheet)</option>
+            </select>
+            <p className="mt-1 text-xs text-wine/65">
+              Choose how /get-quote collects submissions: Google Form responses go to your linked Google Sheet, while
+              the built-in form saves directly to Admin Enquiries. If Google Form is chosen without a valid URL,
+              /get-quote automatically falls back to the built-in form.
+            </p>
+          </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-wine/70">Google Form Title</label>
             <input

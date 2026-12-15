@@ -10,6 +10,9 @@ async function getSingleton() {
   if (!Array.isArray(s.budgetTiers) || s.budgetTiers.length === 0) {
     s.budgetTiers = Settings.DEFAULT_BUDGET_TIERS;
   }
+  if (!['google', 'builtin'].includes(s.quoteFormMode)) {
+    s.quoteFormMode = 'builtin';
+  }
   return s;
 }
 
@@ -43,6 +46,7 @@ const update = asyncHandler(async (req, res) => {
     mapEmbed,
     googleFormUrl,
     googleFormTitle,
+    quoteFormMode,
     happyCouples,
     budgetTiers,
   } = req.body;
@@ -52,6 +56,15 @@ const update = asyncHandler(async (req, res) => {
   if (whatsapp !== undefined) s.whatsapp = whatsapp;
   if (mapEmbed !== undefined) s.mapEmbed = mapEmbed;
   if (googleFormTitle !== undefined) s.googleFormTitle = String(googleFormTitle).trim();
+  if (quoteFormMode !== undefined) {
+    const mode = String(quoteFormMode).trim();
+    if (!['google', 'builtin'].includes(mode)) {
+      const err = new Error('Quote form mode must be "google" or "builtin"');
+      err.statusCode = 400;
+      throw err;
+    }
+    s.quoteFormMode = mode;
+  }
   if (googleFormUrl !== undefined) {
     const trimmedUrl = String(googleFormUrl).trim();
     if (trimmedUrl && !/^https:\/\/docs\.google\.com\/forms(\/|$)/i.test(trimmedUrl)) {

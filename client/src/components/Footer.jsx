@@ -51,11 +51,13 @@ export default function Footer() {
             <Link className="block hover:text-gold" to="/terms">
               Terms
             </Link>
-            {s.googleFormUrl && /^https:\/\/docs\.google\.com\/forms/i.test(s.googleFormUrl) && (
-              <a className="block text-gold hover:underline" href={s.googleFormUrl} target="_blank" rel="noreferrer">
-                {s.googleFormTitle || 'Wedding Planning Form'}
-              </a>
-            )}
+            {s.quoteFormMode === 'google' &&
+              s.googleFormUrl &&
+              /^https:\/\/docs\.google\.com\/forms/i.test(s.googleFormUrl) && (
+                <a className="block text-gold hover:underline" href={s.googleFormUrl} target="_blank" rel="noreferrer">
+                  {s.googleFormTitle || 'Wedding Planning Form'}
+                </a>
+              )}
           </div>
         </div>
         <div className="text-sm text-cream/80">

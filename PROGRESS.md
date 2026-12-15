@@ -24,7 +24,7 @@
 
 ## User Pages
 - [x] Home (`/`, full-screen royal hero, floating search bar, DB stats strip, Budget Guide tiers, How It Works, Why Choose Us, Featured Venues carousel, city cards, Featured Vendors, Testimonials slider, FAQ accordion, Blog preview, Consultation CTA form) — **DONE**
-- [x] Get Free Quote (`/get-quote`, quick enquiry form + Google Form embed + benefits) — **DONE**
+- [x] Get Free Quote (`/get-quote`, single quote form switched by `Settings.quoteFormMode`: built-in Enquiries form or `<GoogleFormEmbed />` with automatic fallback + benefits) — **DONE**
 - [x] Venues (`/venues`, `/venues/hotel`, `/venues/fort-heritage-resort`: filters, sort, pagination) — **DONE**
 - [x] Venue detail + enquiry (`/venues/:slug` + `EnquiryForm` + `POST /api/enquiries`) — **DONE**
 - [x] Compare (`/compare` + `CompareContext`) — **DONE**
@@ -47,7 +47,7 @@
 - [x] Cities (`/admin/cities` + `CitiesAdmin.jsx` + `/api/cities/admin*`) — **DONE**
 - [x] Static Pages (`/admin/pages` + `StaticPagesAdmin.jsx` + `/api/pages/admin*`) — **DONE**
 - [x] Blog (`/admin/blog` + `BlogAdmin.jsx` + `/api/blog/admin*`) — **DONE**
-- [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`, incl. Google Form URL/title, happy couples & Budget Guide tiers) — **DONE**
+- [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`, incl. `quoteFormMode`, Google Form URL/title, happy couples & Budget Guide tiers) — **DONE**
 
 ## Tested
 - **Admin Auth & Routes** (`/api/auth/admin/login` + all `/admin` APIs) — **PASS**
@@ -63,3 +63,4 @@
 - **Seed image URLs (26/26 verified HTTP 200) & client build** (`npm run seed`, `npm run build`) — **PASS**
 - **Static Pages, Blog, About Us & Google Form Settings** (`npm run build`, `npm run seed`, `/about-us`, `/blog`, `/blog/:slug`, `/api/pages/about-us`, `/api/blog`, `/api/blog/:slug`, `/api/pages/admin`, `/api/blog/admin`, `/api/settings`, `PUT /api/settings/admin`) — **PASS**
 - **Palace Vows UI Redesign, Get Quote, Consultation Enquiries & Mobile View** (`npm run build`, `/`, `/get-quote`, `/venues/:slug`, `/api/settings/stats`, `/api/settings` budgetTiers, `POST /api/enquiries` kind=`consultation`, desktop `1280x720` & mobile `375x812` browser verification) — **PASS**
+- **Quote Form Mode Switch** (`npm run build`, `quoteFormMode` `builtin` vs `google` + empty-URL fallback on `/get-quote`, `/admin/settings`, `/contact`, `/join-network`, Footer) — **PASS**

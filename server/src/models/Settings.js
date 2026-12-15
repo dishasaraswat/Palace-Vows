@@ -56,6 +56,7 @@ const settingsSchema = new mongoose.Schema(
     },
     googleFormUrl: { type: String, default: '' },
     googleFormTitle: { type: String, default: '' },
+    quoteFormMode: { type: String, enum: ['google', 'builtin'], default: 'builtin' },
     happyCouples: { type: Number, default: 450 },
     budgetTiers: { type: [budgetTierSchema], default: () => DEFAULT_BUDGET_TIERS },
   },

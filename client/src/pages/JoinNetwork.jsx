@@ -2,11 +2,8 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
-import GoogleFormEmbed, { isValidGoogleFormUrl } from '../components/GoogleFormEmbed';
-import { useSettings } from '../context/SettingsContext';
 
 export default function JoinNetwork() {
-  const s = useSettings() || {};
   const [cities, setCities] = useState([]);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
@@ -81,13 +78,6 @@ export default function JoinNetwork() {
           {busy ? 'Sending…' : 'Submit application'}
         </button>
       </form>
-
-      {isValidGoogleFormUrl(s.googleFormUrl) && (
-        <section className="mt-14">
-          <h2 className="mb-4 font-playfair text-2xl text-maroon">Prefer a quick wedding brief?</h2>
-          <GoogleFormEmbed url={s.googleFormUrl} title={s.googleFormTitle} />
-        </section>
-      )}
     </div>
   );
 }
