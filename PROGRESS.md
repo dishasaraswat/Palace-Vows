@@ -6,6 +6,7 @@
 - [x] All REST APIs (auth, venues, vendors, applications, enquiries, contact, wishlist, cities, settings, users, upload, admin) — **DONE**
 - [x] Cloudinary upload (`/api/upload` & upload middleware on venues/vendors/applications) — **DONE**
 - [x] Seed script (`server/src/seed/seed.js`) — **DONE** (includes idempotent demo users, enquiries, messages, and applications)
+- [x] Bulk venue import script (`server/src/scripts/importVenues.js`, `npm run import:venues`) — **DONE** (dry-run verified: 85 venues, 441 images)
 - [x] Error handling (`notFound`, `errorHandler`, `validate`, `asyncHandler`) — **DONE**
 - [x] Health check (`GET /health`) — **DONE**
 

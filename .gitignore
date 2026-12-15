@@ -2,6 +2,7 @@ node_modules
 .env
 dist
 server/uploads
+server/seed-images
 *.log
 .DS_Store
 Thumbs.db

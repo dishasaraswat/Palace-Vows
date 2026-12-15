@@ -36,6 +36,8 @@ const venueSchema = new mongoose.Schema(
     rating: { type: Number, default: 4.5, min: 0, max: 5 },
     featured: { type: Boolean, default: false },
     active: { type: Boolean, default: true },
+    imported: { type: Boolean, default: false },
+    importedFiles: [{ type: String }],
     faqs: [faqSchema],
   },
   { timestamps: true }
