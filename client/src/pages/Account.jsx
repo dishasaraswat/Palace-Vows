@@ -42,7 +42,7 @@ export default function Account() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <Helmet>
-        <title>Account · Colors Events</title>
+        <title>Account · Palace Vows</title>
       </Helmet>
       <h1 className="font-playfair text-4xl text-maroon">Your account</h1>
       <form onSubmit={saveProfile} className="mt-8 grid gap-3 md:grid-cols-2">

@@ -27,7 +27,7 @@ function DynamicStaticPage({ slug, fallbackTitle, fallbackContent }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <Helmet>
-        <title>{page?.seoTitle || `${title} · Colors Events`}</title>
+        <title>{page?.seoTitle || `${title} · Palace Vows`}</title>
         {page?.seoDescription && <meta name="description" content={page.seoDescription} />}
       </Helmet>
       <h1 className="font-playfair text-4xl text-maroon">{title}</h1>
@@ -58,7 +58,7 @@ export function Terms() {
     <DynamicStaticPage
       slug="terms"
       fallbackTitle="Terms & Conditions"
-      fallbackContent="<p>Listings are informational. Final prices, alcohol permissions, and date holds are confirmed by each venue or vendor. Colors Events is not a party to your contract unless we say so in writing.</p>"
+      fallbackContent="<p>Listings are informational. Final prices, alcohol permissions, and date holds are confirmed by each venue or vendor. Palace Vows is not a party to your contract unless we say so in writing.</p>"
     />
   );
 }
@@ -67,7 +67,7 @@ export function NotFound() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 text-center">
       <Helmet>
-        <title>Page Not Found · Colors Events</title>
+        <title>Page Not Found · Palace Vows</title>
       </Helmet>
       <h1 className="font-playfair text-4xl text-maroon">Lost in the courtyard</h1>
       <p className="mt-4 text-wine/80">This page is not on the map.</p>

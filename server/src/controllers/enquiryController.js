@@ -3,8 +3,15 @@ const asyncHandler = require('../utils/asyncHandler');
 const { paginate, paged } = require('../utils/paginate');
 
 const create = asyncHandler(async (req, res) => {
+  const { kind, targetId, targetName, email } = req.body;
+  if (kind !== 'consultation' && (!targetId || !email)) {
+    const err = new Error('Target venue/vendor and email are required');
+    err.statusCode = 400;
+    throw err;
+  }
   const enquiry = await Enquiry.create({
     ...req.body,
+    targetName: targetName || (kind === 'consultation' ? 'Wedding Consultation' : ''),
     user: req.user?._id,
   });
   res.status(201).json(enquiry);

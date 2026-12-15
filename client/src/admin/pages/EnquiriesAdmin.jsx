@@ -104,6 +104,7 @@ export default function EnquiriesAdmin() {
           <option value="">All types</option>
           <option value="venue">Venue</option>
           <option value="vendor">Vendor</option>
+          <option value="consultation">Consultation</option>
         </select>
         <select
           className="max-w-xs"
@@ -159,8 +160,15 @@ export default function EnquiriesAdmin() {
                   <td className="py-3 pr-3 capitalize">{item.kind}</td>
                   <td className="py-3 pr-3">{item.targetName || '—'}</td>
                   <td className="py-3 pr-3 text-xs text-wine/80">
-                    <div>{item.eventDate ? new Date(item.eventDate).toLocaleDateString() : 'No date'}</div>
-                    <div>{item.guests ? `${item.guests} guests` : '—'}</div>
+                    <div>
+                      {item.eventDate
+                        ? new Date(item.eventDate).toLocaleDateString()
+                        : item.month || 'No date'}
+                    </div>
+                    <div>
+                      {item.guests ? `${item.guests} guests` : '—'}
+                      {item.budget ? ` · ${item.budget}` : ''}
+                    </div>
                   </td>
                   <td className="py-3 pr-3">
                     <select
@@ -229,13 +237,25 @@ export default function EnquiriesAdmin() {
                 <dd>{selected.phone}</dd>
               </div>
               <div>
-                <dt className="text-xs text-wine/60">Event date</dt>
-                <dd>{selected.eventDate ? new Date(selected.eventDate).toLocaleDateString() : '—'}</dd>
+                <dt className="text-xs text-wine/60">Event date / Month</dt>
+                <dd>{selected.eventDate ? new Date(selected.eventDate).toLocaleDateString() : selected.month || '—'}</dd>
               </div>
               <div>
                 <dt className="text-xs text-wine/60">Guests</dt>
                 <dd>{selected.guests || '—'}</dd>
               </div>
+              {selected.budget && (
+                <div>
+                  <dt className="text-xs text-wine/60">Budget</dt>
+                  <dd>{selected.budget}</dd>
+                </div>
+              )}
+              {selected.city && (
+                <div>
+                  <dt className="text-xs text-wine/60">Preferred City</dt>
+                  <dd>{selected.city}</dd>
+                </div>
+              )}
             </dl>
 
             <div className="mt-4">

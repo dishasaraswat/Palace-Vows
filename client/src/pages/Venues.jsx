@@ -4,8 +4,8 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import VenueCard from '../components/VenueCard';
 import Pagination from '../components/Pagination';
-import Spinner from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
+import { CardSkeleton } from '../components/SkeletonCard';
 
 const AMENITIES = ['Banquet lawn', 'Indoor hall', 'Poolside venue', 'In-house catering', 'Parking', 'Guest rooms'];
 
@@ -60,7 +60,7 @@ export default function Venues({ presetType }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <Helmet>
-        <title>{title} · Colors Events</title>
+        <title>{title} · Palace Vows</title>
       </Helmet>
       <h1 className="font-playfair text-4xl text-maroon">{title}</h1>
       <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
@@ -101,7 +101,16 @@ export default function Venues({ presetType }) {
           </select>
         </aside>
         <div>
-          {loading && <Spinner />}
+          {loading && (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <CardSkeleton />
+              <CardSkeleton />
+              <CardSkeleton />
+              <CardSkeleton />
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          )}
           {error && <EmptyState title={error} />}
           {!loading && !error && data.items.length === 0 && <EmptyState title="No venues match" text="Try another city or budget." />}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

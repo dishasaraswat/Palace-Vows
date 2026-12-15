@@ -31,7 +31,7 @@ export default function AdminLogin() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-wine px-4">
       <Helmet>
-        <title>Admin Login · Colors Events</title>
+        <title>Admin Login · Palace Vows</title>
       </Helmet>
       <form onSubmit={onSubmit} className="w-full max-w-md space-y-4 rounded-3xl bg-cream p-8 shadow-card">
         <h1 className="text-center font-playfair text-3xl text-maroon">Admin panel</h1>

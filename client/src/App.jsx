@@ -21,6 +21,7 @@ const Account = lazy(() => import('./pages/Account'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogDetail = lazy(() => import('./pages/BlogDetail'));
+const GetQuote = lazy(() => import('./pages/GetQuote'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const { About, Privacy, Terms, NotFound } = {
   About: lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.About }))),
@@ -89,6 +90,7 @@ export default function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/about-us" element={<AboutUs />} />
           <Route path="/about" element={<About />} />
+          <Route path="/get-quote" element={<GetQuote />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogDetail />} />
           <Route path="/privacy" element={<Privacy />} />

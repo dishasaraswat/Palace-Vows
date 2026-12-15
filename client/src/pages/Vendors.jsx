@@ -29,7 +29,7 @@ export default function Vendors({ category }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <Helmet>
-        <title>{title} · Colors Events</title>
+        <title>{title} · Palace Vows</title>
       </Helmet>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-playfair text-4xl text-maroon">{title}</h1>

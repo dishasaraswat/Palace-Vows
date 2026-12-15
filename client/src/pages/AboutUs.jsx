@@ -9,7 +9,7 @@ import { sanitizeRichContent } from '../utils/sanitizeRichContent';
 const DEFAULT_HERO = 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1600&q=80';
 
 const DEFAULT_STORY = `<h2>Born in Jaipur, Built for Calm Royal Celebrations</h2>
-<p>Colors Events is a Jaipur-born wedding venue and vendor curation desk dedicated exclusively to Rajasthan. From sandstone courtyards in the Pink City to lakeside palaces in Udaipur and golden forts in Jaisalmer, we help families discover spaces that feel authentic, warm, and deeply personal.</p>
+<p>Palace Vows is a Jaipur-born wedding venue and vendor curation desk dedicated exclusively to Rajasthan. From sandstone courtyards in the Pink City to lakeside palaces in Udaipur and golden forts in Jaisalmer, we help families discover spaces that feel authentic, warm, and deeply personal.</p>
 <p>Our philosophy — <strong>Plan • Cherish</strong> — means every shortlist is vetted for real hospitality, multi-ceremony flow, and transparent pricing so families spend less time chasing spreadsheets and more time savouring their celebration.</p>`;
 
 const WHY_US = [
@@ -92,12 +92,12 @@ export default function AboutUs() {
   return (
     <div>
       <Helmet>
-        <title>{page?.seoTitle || 'About Us · Colors Events'}</title>
+        <title>{page?.seoTitle || 'About Us · Palace Vows'}</title>
         <meta
           name="description"
           content={
             page?.seoDescription ||
-            'Discover the story, mission, and Rajasthan-only curation behind Colors Events — Plan • Cherish.'
+            'Discover the story, mission, and Rajasthan-only curation behind Palace Vows — Plan • Cherish.'
           }
         />
       </Helmet>
@@ -105,12 +105,12 @@ export default function AboutUs() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-wine text-cream">
         <div className="absolute inset-0 opacity-30">
-          <LazyImage src={heroSrc} alt="Colors Events Rajasthan Heritage" className="h-full w-full object-cover" />
+          <LazyImage src={heroSrc} alt="Palace Vows Rajasthan Heritage" className="h-full w-full object-cover" />
         </div>
         <div className="relative mx-auto max-w-5xl px-4 pb-20 pt-28 text-center">
           <p className="text-xs uppercase tracking-[0.35em] text-gold">HERITAGE • HOSPITALITY</p>
           <h1 className="mt-4 font-playfair text-4xl md:text-6xl">
-            {page?.title || 'About Colors Events'}
+            {page?.title || 'About Palace Vows'}
           </h1>
           <div className="gold-line mx-auto mt-5" />
           <p className="mx-auto mt-5 max-w-2xl text-cream/85">
@@ -164,7 +164,7 @@ export default function AboutUs() {
       {/* Why Choose Us */}
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.25em] text-gold">The Colors Standard</p>
+          <p className="text-xs uppercase tracking-[0.25em] text-gold">The Palace Vows Standard</p>
           <h2 className="mt-2 font-playfair text-3xl text-maroon">Why families choose us</h2>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3">

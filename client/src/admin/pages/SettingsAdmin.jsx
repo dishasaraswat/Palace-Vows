@@ -3,6 +3,30 @@ import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import Spinner from '../../components/Spinner';
 
+const DEFAULT_TIERS = [
+  {
+    name: 'Boutique',
+    guests: '80 – 150 Guests',
+    nights: '2 Nights / 3 Days',
+    range: '₹18L – ₹32L',
+    description: 'Intimate heritage havelis and garden resorts with warm family hospitality.',
+  },
+  {
+    name: 'Premium Heritage',
+    guests: '150 – 300 Guests',
+    nights: '2 – 3 Nights',
+    range: '₹35L – ₹65L',
+    description: 'Sandstone courtyards, pool lawns, and full-buyout heritage hotels across Rajasthan.',
+  },
+  {
+    name: 'Royal Palace',
+    guests: '250 – 600+ Guests',
+    nights: '3 Nights / 4 Days',
+    range: '₹75L – ₹1.8Cr+',
+    description: 'Iconic lakeside palaces and grand forts built for multi-ceremony royal celebrations.',
+  },
+];
+
 const empty = {
   phone: '',
   email: '',
@@ -16,6 +40,8 @@ const empty = {
   mapEmbed: '',
   googleFormUrl: '',
   googleFormTitle: '',
+  happyCouples: 450,
+  budgetTiers: DEFAULT_TIERS,
 };
 
 export default function SettingsAdmin() {
@@ -43,6 +69,8 @@ export default function SettingsAdmin() {
         mapEmbed: d.mapEmbed || '',
         googleFormUrl: d.googleFormUrl || '',
         googleFormTitle: d.googleFormTitle || '',
+        happyCouples: d.happyCouples ?? 450,
+        budgetTiers: Array.isArray(d.budgetTiers) && d.budgetTiers.length > 0 ? d.budgetTiers : DEFAULT_TIERS,
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load settings');
@@ -102,6 +130,14 @@ export default function SettingsAdmin() {
         mapEmbed: form.mapEmbed.trim(),
         googleFormUrl: form.googleFormUrl.trim(),
         googleFormTitle: form.googleFormTitle.trim(),
+        happyCouples: Number(form.happyCouples) || 450,
+        budgetTiers: form.budgetTiers.map((t) => ({
+          name: String(t.name || '').trim(),
+          guests: String(t.guests || '').trim(),
+          nights: String(t.nights || '').trim(),
+          range: String(t.range || '').trim(),
+          description: String(t.description || '').trim(),
+        })),
       };
       const r = await api.put('/settings/admin', payload);
       const d = r.data || payload;
@@ -118,6 +154,8 @@ export default function SettingsAdmin() {
         mapEmbed: d.mapEmbed || '',
         googleFormUrl: d.googleFormUrl || '',
         googleFormTitle: d.googleFormTitle || '',
+        happyCouples: d.happyCouples ?? 450,
+        budgetTiers: Array.isArray(d.budgetTiers) && d.budgetTiers.length > 0 ? d.budgetTiers : DEFAULT_TIERS,
       });
       toast.success('Settings saved');
       window.dispatchEvent(new Event('ce-settings-updated'));
@@ -162,7 +200,7 @@ export default function SettingsAdmin() {
           <input
             required
             type="email"
-            placeholder="hello@colorsevents.com"
+            placeholder="hello@palacevows.com"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
@@ -255,6 +293,95 @@ export default function SettingsAdmin() {
               value={form.googleFormUrl}
               onChange={(e) => setForm({ ...form, googleFormUrl: e.target.value })}
             />
+          </div>
+        </div>
+
+        <div className="border-t border-blush pt-4">
+          <label className="mb-1 block text-xs font-medium text-wine/70">Happy Couples Counter (Home Stats Strip)</label>
+          <input
+            type="number"
+            min="0"
+            className="max-w-xs"
+            value={form.happyCouples}
+            onChange={(e) => setForm({ ...form, happyCouples: e.target.value })}
+          />
+        </div>
+
+        <div className="space-y-4 border-t border-blush pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-playfair text-xl text-maroon">Budget Guide Tiers</h2>
+              <p className="text-xs text-wine/70">Displayed on the Home page &quot;What a Rajasthan wedding costs&quot; section.</p>
+            </div>
+            <button
+              type="button"
+              className="btn-outline px-3 py-1.5 text-xs"
+              onClick={() => setForm({ ...form, budgetTiers: DEFAULT_TIERS })}
+            >
+              Reset defaults
+            </button>
+          </div>
+
+          <div className="grid gap-4">
+            {form.budgetTiers.map((tier, idx) => (
+              <div key={idx} className="grid gap-3 rounded-2xl border border-blush bg-cream/60 p-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs text-wine/70">Tier Name</label>
+                  <input
+                    value={tier.name}
+                    onChange={(e) => {
+                      const next = [...form.budgetTiers];
+                      next[idx] = { ...next[idx], name: e.target.value };
+                      setForm({ ...form, budgetTiers: next });
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs text-wine/70">Indicative Range</label>
+                  <input
+                    value={tier.range}
+                    onChange={(e) => {
+                      const next = [...form.budgetTiers];
+                      next[idx] = { ...next[idx], range: e.target.value };
+                      setForm({ ...form, budgetTiers: next });
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs text-wine/70">Guests</label>
+                  <input
+                    value={tier.guests}
+                    onChange={(e) => {
+                      const next = [...form.budgetTiers];
+                      next[idx] = { ...next[idx], guests: e.target.value };
+                      setForm({ ...form, budgetTiers: next });
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs text-wine/70">Nights</label>
+                  <input
+                    value={tier.nights}
+                    onChange={(e) => {
+                      const next = [...form.budgetTiers];
+                      next[idx] = { ...next[idx], nights: e.target.value };
+                      setForm({ ...form, budgetTiers: next });
+                    }}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs text-wine/70">Short Description</label>
+                  <input
+                    value={tier.description}
+                    onChange={(e) => {
+                      const next = [...form.budgetTiers];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setForm({ ...form, budgetTiers: next });
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 

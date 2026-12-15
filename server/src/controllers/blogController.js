@@ -118,7 +118,7 @@ const create = asyncHandler(async (req, res) => {
     content,
     category: (req.body.category || 'Planning').trim(),
     tags: parseTags(req.body.tags),
-    author: (req.body.author || 'Colors Events Desk').trim(),
+    author: (req.body.author || 'Palace Vows Desk').trim(),
     published,
     publishedAt: published ? new Date() : undefined,
     seoTitle: req.body.seoTitle || '',
@@ -157,7 +157,7 @@ const update = asyncHandler(async (req, res) => {
   if (req.body.content !== undefined) post.content = req.body.content;
   if (req.body.category !== undefined) post.category = String(req.body.category).trim() || 'Planning';
   if (req.body.tags !== undefined) post.tags = parseTags(req.body.tags);
-  if (req.body.author !== undefined) post.author = String(req.body.author).trim() || 'Colors Events Desk';
+  if (req.body.author !== undefined) post.author = String(req.body.author).trim() || 'Palace Vows Desk';
   if (req.body.seoTitle !== undefined) post.seoTitle = req.body.seoTitle;
   if (req.body.seoDescription !== undefined) post.seoDescription = req.body.seoDescription;
   if (req.body.published !== undefined) {

@@ -25,7 +25,7 @@ export default function VendorDetail() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <Helmet>
-        <title>{vendor.name} · Colors Events</title>
+        <title>{vendor.name} · Palace Vows</title>
       </Helmet>
       <p className="text-xs uppercase tracking-widest text-gold">{vendor.city}</p>
       <h1 className="font-playfair text-4xl text-maroon">{vendor.name}</h1>

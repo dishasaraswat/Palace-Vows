@@ -10,7 +10,7 @@ const empty = {
   title: '',
   slug: '',
   category: 'Planning',
-  author: 'Colors Events Desk',
+  author: 'Palace Vows Desk',
   tags: '',
   excerpt: '',
   content: '',
@@ -85,7 +85,7 @@ export default function BlogAdmin() {
       title: post.title || '',
       slug: post.slug || '',
       category: post.category || 'Planning',
-      author: post.author || 'Colors Events Desk',
+      author: post.author || 'Palace Vows Desk',
       tags: (post.tags || []).join(', '),
       excerpt: post.excerpt || '',
       content: post.content || '',
@@ -113,7 +113,7 @@ export default function BlogAdmin() {
       fd.append('title', form.title.trim());
       if (form.slug.trim()) fd.append('slug', form.slug.trim());
       fd.append('category', form.category.trim() || 'Planning');
-      fd.append('author', form.author.trim() || 'Colors Events Desk');
+      fd.append('author', form.author.trim() || 'Palace Vows Desk');
       fd.append('tags', form.tags);
       fd.append('excerpt', form.excerpt.trim());
       fd.append('content', form.content);
@@ -244,7 +244,7 @@ export default function BlogAdmin() {
                     </div>
                   </td>
                   <td className="py-3 pr-3">{post.category || 'Planning'}</td>
-                  <td className="py-3 pr-3">{post.author || 'Colors Events Desk'}</td>
+                  <td className="py-3 pr-3">{post.author || 'Palace Vows Desk'}</td>
                   <td className="py-3 pr-3">
                     <button
                       type="button"
@@ -329,7 +329,7 @@ export default function BlogAdmin() {
               <div>
                 <label className="mb-1 block text-xs font-medium text-wine/70">Author</label>
                 <input
-                  placeholder="Colors Events Desk"
+                  placeholder="Palace Vows Desk"
                   value={form.author}
                   onChange={(e) => setForm({ ...form, author: e.target.value })}
                 />

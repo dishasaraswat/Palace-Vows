@@ -29,7 +29,7 @@ export default function Contact() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <Helmet>
-        <title>Contact · Colors Events</title>
+        <title>Contact · Palace Vows</title>
       </Helmet>
       <h1 className="font-playfair text-4xl text-maroon">Contact us</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-2">

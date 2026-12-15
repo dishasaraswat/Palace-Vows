@@ -9,7 +9,7 @@ export default function Wishlist() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <Helmet>
-        <title>Wishlist · Colors Events</title>
+        <title>Wishlist · Palace Vows</title>
       </Helmet>
       <h1 className="font-playfair text-4xl text-maroon">Wishlist</h1>
       <h2 className="mt-8 font-playfair text-2xl">Venues</h2>

@@ -30,7 +30,7 @@ export const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=1200&q=80';
 
 export const SVG_FALLBACK =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23FBEFEF'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%237B1E3A' font-family='serif' font-size='18'%3EColors Events%3C/text%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23FBEFEF'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%237B1E3A' font-family='serif' font-size='18'%3EPalace Vows%3C/text%3E%3C/svg%3E";
 
 export function mediaUrl(url) {
   if (!url) {

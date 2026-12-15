@@ -1,4 +1,4 @@
-# Colors Events — Plan • Cherish
+# Palace Vows — Plan • Cherish
 
 Rajasthan-only wedding venue and vendor discovery.
 

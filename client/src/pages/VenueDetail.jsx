@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useParams } from 'react-router-dom';
-import { Heart, X } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { Heart, Sparkles, X } from 'lucide-react';
 import api from '../api/axios';
 import Spinner from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
@@ -32,18 +32,26 @@ export default function VenueDetail() {
   const mapSrc = `https://maps.google.com/maps?q=${venue.lat},${venue.lng}&z=14&output=embed`;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-12">
       <Helmet>
-        <title>{venue.name} · Colors Events</title>
+        <title>{venue.name} · Palace Vows</title>
       </Helmet>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-widest text-gold">{venue.city}</p>
           <h1 className="font-playfair text-4xl text-maroon">{venue.name}</h1>
         </div>
-        <button className="btn-outline" onClick={() => toggleVenue(venue._id)}>
-          <Heart className={hasVenue(venue._id) ? 'fill-maroon' : ''} size={16} /> Wishlist
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={`/get-quote?venue=${encodeURIComponent(venue.name)}&city=${encodeURIComponent(venue.city || '')}`}
+            className="btn-primary bg-gold text-wine hover:bg-maroon hover:text-cream"
+          >
+            <Sparkles size={16} /> Get Quote
+          </Link>
+          <button className="btn-outline" onClick={() => toggleVenue(venue._id)}>
+            <Heart className={hasVenue(venue._id) ? 'fill-maroon' : ''} size={16} /> Wishlist
+          </button>
+        </div>
       </div>
       <div className="mt-6 grid gap-3 md:grid-cols-3">
         {(venue.images || []).map((img, i) => (

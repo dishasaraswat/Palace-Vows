@@ -28,7 +28,7 @@ export default function Compare() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <Helmet>
-        <title>Compare · Colors Events</title>
+        <title>Compare · Palace Vows</title>
       </Helmet>
       <div className="flex items-center justify-between">
         <h1 className="font-playfair text-4xl text-maroon">Compare shortlist</h1>

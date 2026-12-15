@@ -12,7 +12,7 @@ const blogPostSchema = new mongoose.Schema(
     content: { type: String, required: true },
     category: { type: String, default: 'Planning', trim: true },
     tags: [{ type: String, trim: true }],
-    author: { type: String, default: 'Colors Events Desk', trim: true },
+    author: { type: String, default: 'Palace Vows Desk', trim: true },
     published: { type: Boolean, default: false },
     publishedAt: { type: Date },
     seoTitle: { type: String, default: '' },

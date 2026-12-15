@@ -49,7 +49,7 @@ app.use(
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, service: 'colors-events', time: new Date().toISOString() });
+  res.json({ ok: true, service: 'palace-vows', time: new Date().toISOString() });
 });
 
 app.use('/api/auth', require('./routes/authRoutes'));
@@ -80,5 +80,5 @@ app.use(notFound);
 app.use(errorHandler);
 
 app.listen(PORT, () => {
-  console.log(`Colors Events API running on port ${PORT}`);
+  console.log(`Palace Vows API running on port ${PORT}`);
 });

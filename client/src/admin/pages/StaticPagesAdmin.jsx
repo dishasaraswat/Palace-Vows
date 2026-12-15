@@ -218,7 +218,7 @@ export default function StaticPagesAdmin() {
                   <label className="mb-1 block text-xs font-medium text-wine/70">Title</label>
                   <input
                     required
-                    placeholder="About Colors Events"
+                    placeholder="About Palace Vows"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                   />

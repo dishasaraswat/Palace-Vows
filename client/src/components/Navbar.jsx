@@ -73,13 +73,13 @@ export default function Navbar() {
   return (
     <header className={`${positionClass} z-50 transition-all duration-300 ${bgClass}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-maroon font-playfair text-lg text-gold shadow-sm">
-            C
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-maroon font-playfair text-lg text-gold shadow-sm">
+            P
           </span>
           <span>
-            <span className="block font-playfair text-lg leading-none text-cream">Colors Events</span>
-            <span className="text-[11px] tracking-[0.18em] text-gold">PLAN • CHERISH</span>
+            <span className="block whitespace-nowrap font-playfair text-lg leading-none text-cream">Palace Vows</span>
+            <span className="block whitespace-nowrap text-[11px] tracking-[0.18em] text-gold">PLAN • CHERISH</span>
           </span>
         </Link>
 
@@ -122,6 +122,12 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/get-quote"
+            className="hidden items-center rounded-full bg-gold px-4 py-2 text-xs font-semibold text-wine shadow-sm transition hover:bg-cream sm:inline-flex"
+          >
+            Get Free Quote
+          </Link>
           <Link
             to="/wishlist"
             className="relative rounded-full p-2 text-cream transition hover:bg-maroon/70 hover:text-gold"
@@ -205,6 +211,12 @@ export default function Navbar() {
             </NavLink>
             <NavLink to="/contact" className={mobileLinkClass}>
               Contact Us
+            </NavLink>
+            <NavLink
+              to="/get-quote"
+              className="mt-2 block rounded-full bg-gold px-4 py-2 text-center text-xs font-semibold text-wine"
+            >
+              Get Free Quote
             </NavLink>
           </div>
         </div>

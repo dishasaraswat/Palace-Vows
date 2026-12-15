@@ -28,11 +28,11 @@ export default function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-blush px-4">
       <Helmet>
-        <title>Login · Colors Events</title>
+        <title>Login · Palace Vows</title>
       </Helmet>
       <div className="w-full max-w-md rounded-3xl bg-cream p-8 shadow-card">
         <p className="text-center text-xs tracking-[0.25em] text-gold">PLAN • CHERISH</p>
-        <h1 className="mt-2 text-center font-playfair text-3xl text-maroon">Colors Events</h1>
+        <h1 className="mt-2 text-center font-playfair text-3xl text-maroon">Palace Vows</h1>
         <p className="mt-2 text-center text-sm text-wine/70">Sign in to browse Rajasthan venues.</p>
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <input

@@ -41,7 +41,7 @@ export default function BlogDetail() {
 
   const { post, related = [] } = payload;
   const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
-  const shareText = encodeURIComponent(`${post.title} — Colors Events`);
+  const shareText = encodeURIComponent(`${post.title} — Palace Vows`);
   const shareUrl = encodeURIComponent(pageUrl);
   const contentHtml = sanitizeRichContent(post.content);
 
@@ -57,7 +57,7 @@ export default function BlogDetail() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <Helmet>
-        <title>{post.seoTitle || `${post.title} · Colors Events`}</title>
+        <title>{post.seoTitle || `${post.title} · Palace Vows`}</title>
         <meta name="description" content={post.seoDescription || post.excerpt || post.title} />
       </Helmet>
 
@@ -71,7 +71,7 @@ export default function BlogDetail() {
             {post.category || 'Planning'}
           </span>
           <span className="inline-flex items-center gap-1">
-            <User size={13} /> {post.author || 'Colors Events Desk'}
+            <User size={13} /> {post.author || 'Palace Vows Desk'}
           </span>
           <span className="inline-flex items-center gap-1">
             <Calendar size={13} />{' '}

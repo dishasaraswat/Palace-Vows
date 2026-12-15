@@ -27,10 +27,10 @@ export default function Signup() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-blush px-4">
       <Helmet>
-        <title>Signup · Colors Events</title>
+        <title>Signup · Palace Vows</title>
       </Helmet>
       <div className="w-full max-w-md rounded-3xl bg-cream p-8 shadow-card">
-        <h1 className="text-center font-playfair text-3xl text-maroon">Join Colors Events</h1>
+        <h1 className="text-center font-playfair text-3xl text-maroon">Join Palace Vows</h1>
         <p className="mt-2 text-center text-sm text-wine/70">Plan your Rajasthan wedding with us.</p>
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <input

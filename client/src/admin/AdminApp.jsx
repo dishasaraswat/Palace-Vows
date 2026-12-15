@@ -46,7 +46,7 @@ export default function AdminApp() {
   return (
     <div className="flex min-h-screen bg-blush font-poppins">
       <aside className="hidden w-64 shrink-0 bg-wine p-6 text-cream md:block">
-        <p className="font-playfair text-2xl text-gold">Colors Admin</p>
+        <p className="font-playfair text-2xl text-gold">Palace Vows Admin</p>
         <nav className="mt-8 space-y-1">
           {links.map((l) => (
             <NavLink

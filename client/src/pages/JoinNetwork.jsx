@@ -55,7 +55,7 @@ export default function JoinNetwork() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
       <Helmet>
-        <title>Join the Network · Colors Events</title>
+        <title>Join the Network · Palace Vows</title>
       </Helmet>
       <h1 className="font-playfair text-4xl text-maroon">Join the network</h1>
       <p className="mt-2 text-wine/70">Photographers and favour studios across Rajasthan are welcome.</p>

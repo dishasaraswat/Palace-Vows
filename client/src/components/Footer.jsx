@@ -4,10 +4,10 @@ import { useSettings } from '../context/SettingsContext';
 export default function Footer() {
   const s = useSettings() || {};
   return (
-    <footer className="mt-16 border-t border-blush bg-wine text-cream">
+    <footer className="mt-16 border-t border-blush bg-wine pb-28 text-cream md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
         <div>
-          <p className="font-playfair text-2xl text-gold">Colors Events</p>
+          <p className="font-playfair text-2xl text-gold">Palace Vows</p>
           <p className="mt-1 text-xs tracking-[0.2em] text-gold/80">PLAN • CHERISH</p>
           <p className="mt-4 text-sm text-cream/80">
             Rajasthan-only wedding venues and vendors, chosen for courtyards, colour, and calm planning.
@@ -41,6 +41,9 @@ export default function Footer() {
             </Link>
             <Link className="block hover:text-gold" to="/contact">
               Contact Us
+            </Link>
+            <Link className="block font-medium text-gold hover:underline" to="/get-quote">
+              Get Free Quote
             </Link>
             <Link className="block hover:text-gold" to="/privacy">
               Privacy
@@ -80,7 +83,7 @@ export default function Footer() {
         </div>
       </div>
       <p className="border-t border-cream/10 py-4 text-center text-xs text-cream/60">
-        © {new Date().getFullYear()} Colors Events. Crafted for Rajasthan weddings.
+        © {new Date().getFullYear()} Palace Vows. Crafted for Rajasthan weddings.
       </p>
     </footer>
   );

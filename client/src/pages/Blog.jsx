@@ -46,7 +46,7 @@ export default function Blog() {
   return (
     <div>
       <Helmet>
-        <title>Wedding Journal & Blog · Colors Events</title>
+        <title>Wedding Journal &amp; Blog · Palace Vows</title>
         <meta
           name="description"
           content="Stories, venue guides, budgeting advice, and destination wedding planning checklists across Rajasthan."
@@ -55,7 +55,7 @@ export default function Blog() {
 
       <section className="relative overflow-hidden bg-wine text-cream">
         <div className="absolute inset-0 opacity-25">
-          <LazyImage src={HERO_IMG} alt="Colors Events Journal" className="h-full w-full object-cover" />
+          <LazyImage src={HERO_IMG} alt="Palace Vows Journal" className="h-full w-full object-cover" />
         </div>
         <div className="relative mx-auto max-w-5xl px-4 pb-16 pt-28 text-center">
           <p className="text-xs uppercase tracking-[0.35em] text-gold">THE JOURNAL</p>
