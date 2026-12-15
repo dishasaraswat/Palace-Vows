@@ -1,9 +1,9 @@
 # Palace Vows — Project Progress
 
 ## Server
-- [x] Models (`City`, `ContactMessage`, `Enquiry`, `Settings`, `User`, `Vendor`, `VendorApplication`, `Venue`, `Wishlist`) — **DONE**
+- [x] Models (`BlogPost`, `City`, `ContactMessage`, `Enquiry`, `Page`, `Settings`, `User`, `Vendor`, `VendorApplication`, `Venue`, `Wishlist`) — **DONE**
 - [x] Auth (`/api/auth`: register, login, admin login, me, profile, password) — **DONE**
-- [x] All REST APIs (auth, venues, vendors, applications, enquiries, contact, wishlist, cities, settings, users, upload, admin) — **DONE**
+- [x] All REST APIs (auth, venues, vendors, applications, enquiries, contact, wishlist, cities, settings, users, upload, admin, pages, blog) — **DONE**
 - [x] Cloudinary upload (`/api/upload` & upload middleware on venues/vendors/applications) — **DONE**
 - [x] Seed script (`server/src/seed/seed.js`) — **DONE** (includes idempotent demo users, enquiries, messages, and applications)
 - [x] Bulk venue import script (`server/src/scripts/importVenues.js`, `npm run import:venues`) — **DONE** (dry-run verified: 85 venues, 441 images)
@@ -15,8 +15,9 @@
 - [x] Session persistence (`AuthContext` + `GET /api/auth/me`) — **DONE**
 
 ## Shared UI & Context
-- [x] Navbar (`client/src/components/Navbar.jsx`) — **DONE**
+- [x] Navbar (`client/src/components/Navbar.jsx`, with scroll state) — **DONE**
 - [x] Footer (`client/src/components/Footer.jsx`) — **DONE**
+- [x] Google Form embed (`client/src/components/GoogleFormEmbed.jsx` + `Settings.googleFormUrl`/`googleFormTitle`) — **DONE**
 - [x] Wishlist context (`client/src/context/WishlistContext.jsx` + `/api/wishlist`) — **DONE**
 
 ## User Pages
@@ -29,7 +30,7 @@
 - [x] Contact (`/contact` + `POST /api/contact`) — **DONE**
 - [x] Wishlist (`/wishlist`) — **DONE**
 - [x] Account (`/account`) — **DONE**
-- [x] About / Privacy / Terms / 404 (`/about`, `/privacy`, `/terms`, `*`) — **DONE**
+- [x] About Us / Blog / Privacy / Terms / 404 (`/about-us`, `/about`, `/blog`, `/blog/:slug`, `/privacy`, `/terms`, `*`) — **DONE**
 
 ## Admin (`/admin`, admin-only)
 - [x] Admin login (`/admin/login` + `POST /api/auth/admin/login` + `ProtectedRoute admin`) — **DONE**
@@ -41,7 +42,9 @@
 - [x] Contact messages (`/admin/messages` + `MessagesAdmin.jsx` + `/api/contact/admin*`) — **DONE**
 - [x] Users (`/admin/users` + `UsersAdmin.jsx` + `/api/users/admin*`) — **DONE**
 - [x] Cities (`/admin/cities` + `CitiesAdmin.jsx` + `/api/cities/admin*`) — **DONE**
-- [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`) — **DONE**
+- [x] Static Pages (`/admin/pages` + `StaticPagesAdmin.jsx` + `/api/pages/admin*`) — **DONE**
+- [x] Blog (`/admin/blog` + `BlogAdmin.jsx` + `/api/blog/admin*`) — **DONE**
+- [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`, incl. Google Form URL/title) — **DONE**
 
 ## Tested
 - **Admin Auth & Routes** (`/api/auth/admin/login` + all `/admin` APIs) — **PASS**
@@ -55,3 +58,4 @@
 - **Cities create, edit, active toggle & delete** (`/api/cities/admin*`) — **PASS**
 - **Settings update & public API verification** (`/api/settings/admin`, `/api/settings`) — **PASS**
 - **Seed image URLs (26/26 verified HTTP 200) & client build** (`npm run seed`, `npm run build`) — **PASS**
+- **Static Pages, Blog, About Us & Google Form Settings** (`npm run build`, `npm run seed`, `/about-us`, `/blog`, `/blog/:slug`, `/api/pages/about-us`, `/api/blog`, `/api/blog/:slug`, `/api/pages/admin`, `/api/blog/admin`, `/api/settings`, `PUT /api/settings/admin`) — **PASS**

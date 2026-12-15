@@ -19,6 +19,8 @@ const settingsSchema = new mongoose.Schema(
       default:
         'https://maps.google.com/maps?q=Jaipur%2C%20Rajasthan&t=&z=12&ie=UTF8&iwloc=&output=embed',
     },
+    googleFormUrl: { type: String, default: '' },
+    googleFormTitle: { type: String, default: '' },
   },
   { timestamps: true }
 );

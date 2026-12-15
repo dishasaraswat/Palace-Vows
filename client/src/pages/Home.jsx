@@ -56,7 +56,7 @@ export default function Home() {
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="relative mx-auto max-w-6xl px-4 py-20 text-center">
+        <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-28 text-center">
           <p className="text-xs tracking-[0.35em] text-gold">RAJASTHAN WEDDINGS</p>
           <h1 className="mt-4 font-playfair text-4xl md:text-6xl">Plan • Cherish</h1>
           <p className="mx-auto mt-4 max-w-2xl text-cream/80">

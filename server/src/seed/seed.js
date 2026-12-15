@@ -10,6 +10,8 @@ const Settings = require('../models/Settings');
 const Enquiry = require('../models/Enquiry');
 const ContactMessage = require('../models/ContactMessage');
 const VendorApplication = require('../models/VendorApplication');
+const Page = require('../models/Page');
+const BlogPost = require('../models/BlogPost');
 
 const CITIES = [
   'Jaipur',
@@ -706,6 +708,170 @@ async function seed() {
     );
   }
   console.log('Demo applications upserted:', DEMO_APPLICATIONS.length);
+
+  // Static Pages
+  const STATIC_PAGES = [
+    {
+      slug: 'about-us',
+      title: 'About Colors Events',
+      heroImage: { url: IMG.palace1, publicId: '' },
+      content: `<h2>Born in Jaipur, Built for Calm Royal Celebrations</h2>
+<p>Colors Events is a Jaipur-born wedding venue and vendor curation desk dedicated exclusively to Rajasthan. From sandstone courtyards in the Pink City to lakeside palaces in Udaipur and golden forts in Jaisalmer, we help families discover spaces that feel authentic, warm, and deeply personal.</p>
+<p>Our philosophy — <strong>Plan • Cherish</strong> — means every shortlist is vetted for real hospitality, multi-ceremony flow, and transparent pricing so families spend less time chasing spreadsheets and more time savouring their celebration.</p>`,
+      seoTitle: 'About Us · Colors Events — Rajasthan Wedding Venues & Vendors',
+      seoDescription:
+        'Discover the story, mission, and Rajasthan-only curation behind Colors Events — Plan • Cherish.',
+      active: true,
+    },
+    {
+      slug: 'privacy',
+      title: 'Privacy Policy',
+      heroImage: { url: IMG.hall1, publicId: '' },
+      content: `<h2>Your Privacy Matters</h2>
+<p>Colors Events collects only the information needed to run your wedding planning experience — your name, email address, phone number, saved wishlist, venue comparisons, and enquiries sent to properties or vendors.</p>
+<h3>How We Use Information</h3>
+<ul>
+  <li>To connect you with shortlisted Rajasthan venues, photographers, and wedding-favour studios.</li>
+  <li>To manage partner network applications submitted through our portal.</li>
+  <li>To respond to messages sent via our Contact desk.</li>
+</ul>
+<p>We never sell or rent personal contact lists to third parties. You may write to hello@colorsevents.com at any time to request updates or deletion of your account data.</p>`,
+      seoTitle: 'Privacy Policy · Colors Events',
+      seoDescription: 'How Colors Events handles your enquiries, wishlist, and personal information.',
+      active: true,
+    },
+    {
+      slug: 'terms',
+      title: 'Terms & Conditions',
+      heroImage: { url: IMG.fort2, publicId: '' },
+      content: `<h2>Platform Terms</h2>
+<p>Colors Events curates informational listings for hotels, forts, heritage resorts, photographers, and wedding-favour studios across Rajasthan.</p>
+<h3>Bookings & Availability</h3>
+<ul>
+  <li>Listed starting prices, per-plate rates, guest capacities, and policies (including alcohol and late-night sound permissions) are indicative and confirmed directly by each venue or vendor.</li>
+  <li>Colors Events facilitates introductions and shortlists and is not a party to third-party contracts unless expressly agreed in writing.</li>
+</ul>
+<p>By using this platform, you agree to provide accurate enquiry details and respect partner intellectual property.</p>`,
+      seoTitle: 'Terms & Conditions · Colors Events',
+      seoDescription: 'Terms of use for Colors Events venue and vendor discovery.',
+      active: true,
+    },
+  ];
+  for (const p of STATIC_PAGES) {
+    await Page.findOneAndUpdate(
+      { slug: p.slug },
+      { $setOnInsert: p },
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Static pages ensured:', STATIC_PAGES.length);
+
+  // Sample Blog Posts
+  const BLOG_POSTS = [
+    {
+      title: 'Top Palace & Courtyard Wedding Venues in Jaipur',
+      slug: 'top-palace-and-courtyard-wedding-venues-in-jaipur',
+      coverImage: { url: IMG.palace1, publicId: '' },
+      excerpt:
+        'From rose-stone havelis in Civil Lines to heritage forts near Amber, discover Jaipur venues built for multi-day pheras and sangeet nights.',
+      content: `<h2>Why Jaipur Remains Rajasthan's Favourite Wedding Capital</h2>
+<p>Jaipur blends royal architecture with effortless air and road connectivity for outstation guests. Whether you picture an intimate 120-guest courtyard mehendi or a 600-guest grand lawn reception, the Pink City offers properties with distinct personality.</p>
+<h3>What to Look For When Shortlisting</h3>
+<ul>
+  <li><strong>Multi-space flow:</strong> Choose venues with at least three distinct zones — a sunlit lawn for haldi, a chandelier hall for sangeet, and an open-air courtyard for pheras.</li>
+  <li><strong>Room inventory:</strong> Properties with 50–120 rooms let close family stay under one roof, reducing city transit stress.</li>
+  <li><strong>Sound & lighting windows:</strong> Confirm outdoor music cut-off times early so your sangeet transitions smoothly indoors.</li>
+</ul>
+<p>Use our Compare Shortlist tool to stack Jaipur hotels and heritage resorts side by side before requesting date holds.</p>`,
+      category: 'Venues',
+      tags: ['Jaipur', 'Palace Venues', 'Courtyard Weddings'],
+      author: 'Aarav Rathore',
+      published: true,
+      publishedAt: new Date('2026-11-10T10:00:00.000Z'),
+      seoTitle: 'Top Palace & Courtyard Wedding Venues in Jaipur · Colors Events',
+      seoDescription:
+        'Explore the best palace hotels, heritage courtyards, and banquet lawns for a destination wedding in Jaipur.',
+    },
+    {
+      title: "Planning a Lakeside Wedding in Udaipur's Heritage Palaces",
+      slug: 'planning-a-lakeside-wedding-in-udaipur-heritage-palaces',
+      coverImage: { url: IMG.palace3, publicId: '' },
+      excerpt:
+        'Golden reflections over Fateh Sagar and Pichola, boat baraats, and Aravalli sunsets — a practical guide to hosting a wedding in Udaipur.',
+      content: `<h2>The Magic of Udaipur by the Water</h2>
+<p>Few destinations rival Udaipur when dusk settles over the Aravalli hills. Heritage lakeside terraces create natural backdrops that need minimal floral clutter — brass lamps, marigold garlands, and warm acoustic folk music do the rest.</p>
+<h3>Logistics Worth Locking Early</h3>
+<ul>
+  <li><strong>Winter weather layering:</strong> Evenings near the water dip sharply between December and January; plan pashmina throws or courtyard heaters for elderly guests.</li>
+  <li><strong>Boat & jetty permits:</strong> If you dream of a lakeside baraat arrival, coordinate jetty timings with your venue concierge at least 90 days ahead.</li>
+  <li><strong>Photographer timing:</strong> Schedule couple portraits 45 minutes before sunset to catch soft golden reflections on the lake.</li>
+</ul>`,
+      category: 'Destinations',
+      tags: ['Udaipur', 'Lakeside Wedding', 'Heritage Palace'],
+      author: 'Meera Shekhawat',
+      published: true,
+      publishedAt: new Date('2026-11-18T10:00:00.000Z'),
+      seoTitle: 'Planning a Lakeside Wedding in Udaipur · Colors Events',
+      seoDescription:
+        'Tips on timing, weather, and heritage venue logistics for a lakeside wedding in Udaipur, Rajasthan.',
+    },
+    {
+      title: 'The Ultimate 6-Month Rajasthan Wedding Planning Checklist',
+      slug: 'ultimate-6-month-rajasthan-wedding-planning-checklist',
+      coverImage: { url: IMG.hall1, publicId: '' },
+      excerpt:
+        'A calm month-by-month timeline covering venue holds, photographers, welcome hampers, and guest travel across Rajasthan.',
+      content: `<h2>Plan Without Panic</h2>
+<p>Destination weddings across Jaipur, Udaipur, Jodhpur, and Jaisalmer feel effortless when decisions follow a clear order. Here is the 6-month roadmap our Jaipur desk shares with families.</p>
+<h3>Month-by-Month Milestones</h3>
+<ul>
+  <li><strong>6 Months Out:</strong> Finalize guest count range, shortlist 3–4 venues, and lock your primary wedding dates.</li>
+  <li><strong>4 Months Out:</strong> Book your lead photographer, decor partner, and folk entertainment team.</li>
+  <li><strong>2 Months Out:</strong> Confirm rooming lists, airport transfer shuttles, and custom Rajasthan wedding favours.</li>
+  <li><strong>2 Weeks Out:</strong> Share a one-page ceremony & dress-code itinerary with every guest.</li>
+</ul>`,
+      category: 'Planning',
+      tags: ['Checklist', 'Timeline', 'Destination Wedding'],
+      author: 'Colors Events Desk',
+      published: true,
+      publishedAt: new Date('2026-11-26T10:00:00.000Z'),
+      seoTitle: '6-Month Rajasthan Wedding Planning Checklist · Colors Events',
+      seoDescription:
+        'Step-by-step destination wedding checklist for booking Rajasthan venues, photographers, and favours.',
+    },
+    {
+      title: 'Smart Budgeting Tips for a Royal Rajasthan Destination Wedding',
+      slug: 'smart-budgeting-tips-for-royal-rajasthan-wedding',
+      coverImage: { url: IMG.fort2, publicId: '' },
+      excerpt:
+        'Learn how to balance palace buyouts, per-plate catering, shoulder-season dates, and regional decor craft without overspending.',
+      content: `<h2>Where Royal Weddings Spend — and Save</h2>
+<p>A heritage celebration in Rajasthan does not have to mean unchecked costs. Knowing which levers move the total budget lets you splurge where guests feel it most.</p>
+<h3>Five Practical Budget Levers</h3>
+<ul>
+  <li><strong>Consider shoulder dates:</strong> Late October, early February, or weekday ceremonies often unlock 15–25% better venue buyout terms than peak December weekends.</li>
+  <li><strong>Let architecture lead decor:</strong> Heritage sandstone courtyards and stepwells look striking with candles, fabric drapes, and local marigolds instead of heavy imported florals.</li>
+  <li><strong>Bundle accommodation & catering:</strong> Many hotels offer preferred per-plate packages when all guest rooms are booked in-house.</li>
+  <li><strong>Source local favours:</strong> Jaipur blue pottery, block-printed potlis, and saffron mithai boxes look bespoke at a fraction of generic hampers.</li>
+</ul>`,
+      category: 'Budget',
+      tags: ['Wedding Budget', 'Rajasthan', 'Cost Tips'],
+      author: 'Kabir Singhania',
+      published: true,
+      publishedAt: new Date('2026-12-03T10:00:00.000Z'),
+      seoTitle: 'Smart Budgeting Tips for a Rajasthan Destination Wedding · Colors Events',
+      seoDescription:
+        'Practical ways to plan a royal Rajasthan wedding budget across venues, catering, decor, and guest favours.',
+    },
+  ];
+  for (const post of BLOG_POSTS) {
+    await BlogPost.findOneAndUpdate(
+      { slug: post.slug },
+      { $setOnInsert: post },
+      { upsert: true, new: true }
+    );
+  }
+  console.log('Blog posts ensured:', BLOG_POSTS.length);
 
   await mongoose.disconnect();
   console.log('Seed complete');

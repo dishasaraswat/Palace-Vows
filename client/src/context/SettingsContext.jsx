@@ -11,6 +11,8 @@ export function SettingsProvider({ children }) {
     whatsapp: '',
     socials: {},
     mapEmbed: '',
+    googleFormUrl: '',
+    googleFormTitle: '',
   });
 
   useEffect(() => {

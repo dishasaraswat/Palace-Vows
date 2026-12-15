@@ -33,11 +33,14 @@ export default function Footer() {
         <div>
           <p className="mb-3 font-playfair text-lg">House</p>
           <div className="space-y-2 text-sm text-cream/80">
-            <Link className="block hover:text-gold" to="/about">
-              About
+            <Link className="block hover:text-gold" to="/about-us">
+              About Us
+            </Link>
+            <Link className="block hover:text-gold" to="/blog">
+              Blog
             </Link>
             <Link className="block hover:text-gold" to="/contact">
-              Contact
+              Contact Us
             </Link>
             <Link className="block hover:text-gold" to="/privacy">
               Privacy
@@ -45,6 +48,11 @@ export default function Footer() {
             <Link className="block hover:text-gold" to="/terms">
               Terms
             </Link>
+            {s.googleFormUrl && /^https:\/\/docs\.google\.com\/forms/i.test(s.googleFormUrl) && (
+              <a className="block text-gold hover:underline" href={s.googleFormUrl} target="_blank" rel="noreferrer">
+                {s.googleFormTitle || 'Wedding Planning Form'}
+              </a>
+            )}
           </div>
         </div>
         <div className="text-sm text-cream/80">

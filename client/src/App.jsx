@@ -18,6 +18,9 @@ const JoinNetwork = lazy(() => import('./pages/JoinNetwork'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const Account = lazy(() => import('./pages/Account'));
+const AboutUs = lazy(() => import('./pages/AboutUs'));
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogDetail = lazy(() => import('./pages/BlogDetail'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const { About, Privacy, Terms, NotFound } = {
   About: lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.About }))),
@@ -84,7 +87,10 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/about-us" element={<AboutUs />} />
           <Route path="/about" element={<About />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogDetail />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />

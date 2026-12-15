@@ -14,6 +14,8 @@ const empty = {
     youtube: '',
   },
   mapEmbed: '',
+  googleFormUrl: '',
+  googleFormTitle: '',
 };
 
 export default function SettingsAdmin() {
@@ -39,6 +41,8 @@ export default function SettingsAdmin() {
           youtube: d.socials?.youtube || '',
         },
         mapEmbed: d.mapEmbed || '',
+        googleFormUrl: d.googleFormUrl || '',
+        googleFormTitle: d.googleFormTitle || '',
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load settings');
@@ -77,6 +81,11 @@ export default function SettingsAdmin() {
         return;
       }
     }
+    const gForm = form.googleFormUrl.trim();
+    if (gForm && !/^https:\/\/docs\.google\.com\/forms(\/|$)/i.test(gForm)) {
+      toast.error('Google Form URL must start with https://docs.google.com/forms');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -91,6 +100,8 @@ export default function SettingsAdmin() {
           youtube: form.socials.youtube.trim(),
         },
         mapEmbed: form.mapEmbed.trim(),
+        googleFormUrl: form.googleFormUrl.trim(),
+        googleFormTitle: form.googleFormTitle.trim(),
       };
       const r = await api.put('/settings/admin', payload);
       const d = r.data || payload;
@@ -105,6 +116,8 @@ export default function SettingsAdmin() {
           youtube: d.socials?.youtube || '',
         },
         mapEmbed: d.mapEmbed || '',
+        googleFormUrl: d.googleFormUrl || '',
+        googleFormTitle: d.googleFormTitle || '',
       });
       toast.success('Settings saved');
       window.dispatchEvent(new Event('ce-settings-updated'));
@@ -221,6 +234,28 @@ export default function SettingsAdmin() {
             value={form.mapEmbed}
             onChange={(e) => setForm({ ...form, mapEmbed: e.target.value })}
           />
+        </div>
+
+        <div className="grid gap-3 border-t border-blush pt-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-wine/70">Google Form Title</label>
+            <input
+              placeholder="Plan Your Wedding With Us"
+              value={form.googleFormTitle}
+              onChange={(e) => setForm({ ...form, googleFormTitle: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-wine/70">
+              Google Form URL (https://docs.google.com/forms/...)
+            </label>
+            <input
+              type="url"
+              placeholder="https://docs.google.com/forms/d/e/.../viewform"
+              value={form.googleFormUrl}
+              onChange={(e) => setForm({ ...form, googleFormUrl: e.target.value })}
+            />
+          </div>
         </div>
 
         <button className="btn-primary w-fit" disabled={saving}>
