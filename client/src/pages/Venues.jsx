@@ -15,7 +15,7 @@ export default function Venues({ presetType }) {
     presetType ||
     (location.pathname.endsWith('/hotel')
       ? 'hotel'
-      : location.pathname.endsWith('/fort-heritage-resort')
+      : location.pathname.endsWith('/royal-heritage') || location.pathname.endsWith('/fort-heritage-resort')
         ? 'fort-heritage-resort'
         : '');
   const [params, setParams] = useSearchParams();
@@ -55,7 +55,7 @@ export default function Venues({ presetType }) {
   const set = (k, v) => setFilters((f) => ({ ...f, [k]: v, page: k === 'page' ? v : 1 }));
 
   const title =
-    typeFromPath === 'hotel' ? 'Hotels' : typeFromPath === 'fort-heritage-resort' ? 'Fort / Heritage / Resort' : 'Wedding venues';
+    typeFromPath === 'hotel' ? 'Hotels' : typeFromPath === 'fort-heritage-resort' ? 'Royal Heritage' : 'Wedding venues';
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -76,7 +76,7 @@ export default function Venues({ presetType }) {
             <select value={filters.type} onChange={(e) => set('type', e.target.value)}>
               <option value="">All types</option>
               <option value="hotel">Hotel</option>
-              <option value="fort-heritage-resort">Fort / Heritage / Resort</option>
+              <option value="fort-heritage-resort">Royal Heritage</option>
             </select>
           )}
           <input type="number" placeholder="Min price" value={filters.minPrice} onChange={(e) => set('minPrice', e.target.value)} />

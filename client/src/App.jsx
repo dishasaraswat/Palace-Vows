@@ -19,9 +19,8 @@ const Contact = lazy(() => import('./pages/Contact'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const Account = lazy(() => import('./pages/Account'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
-const Blog = lazy(() => import('./pages/Blog'));
-const BlogDetail = lazy(() => import('./pages/BlogDetail'));
 const GetQuote = lazy(() => import('./pages/GetQuote'));
+const BudgetCalculator = lazy(() => import('./pages/BudgetCalculator'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const { About, Privacy, Terms, NotFound } = {
   About: lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.About }))),
@@ -78,7 +77,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/venues" element={<Venues />} />
           <Route path="/venues/hotel" element={<Venues presetType="hotel" />} />
-          <Route path="/venues/fort-heritage-resort" element={<Venues presetType="fort-heritage-resort" />} />
+          <Route path="/venues/royal-heritage" element={<Venues presetType="fort-heritage-resort" />} />
+          <Route path="/venues/fort-heritage-resort" element={<Navigate to="/venues/royal-heritage" replace />} />
           <Route path="/venues/:slug" element={<VenueDetail />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/vendors/photographer" element={<Vendors category="photographer" />} />
@@ -91,8 +91,7 @@ export default function App() {
           <Route path="/about-us" element={<AboutUs />} />
           <Route path="/about" element={<About />} />
           <Route path="/get-quote" element={<GetQuote />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogDetail />} />
+          <Route path="/plan/budget-calculator" element={<BudgetCalculator />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />

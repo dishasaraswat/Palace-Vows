@@ -187,7 +187,6 @@ export default function Home() {
   const [cities, setCities] = useState([]);
   const [venues, setVenues] = useState([]);
   const [vendors, setVendors] = useState([]);
-  const [posts, setPosts] = useState([]);
   const [stats, setStats] = useState({ venues: 12, cities: 20, vendors: 12, couples: 450 });
   const [loading, setLoading] = useState(true);
 
@@ -211,16 +210,14 @@ export default function Home() {
       api.get('/venues', { params: { featured: true, limit: 9 } }),
       api.get('/vendors', { params: { featured: true, limit: 6 } }),
       api.get('/settings/stats').catch(() => ({ data: null })),
-      api.get('/blog', { params: { limit: 3 } }).catch(() => ({ data: { items: [] } })),
     ])
-      .then(([c, v, d, st, b]) => {
+      .then(([c, v, d, st]) => {
         const cityList = Array.isArray(c.data) ? c.data : [];
         const venueList = v.data?.items || [];
         const vendorList = d.data?.items || [];
         setCities(cityList);
         setVenues(venueList);
         setVendors(vendorList);
-        setPosts(b.data?.items || []);
         if (st?.data) {
           setStats(st.data);
         } else {
@@ -737,60 +734,6 @@ export default function Home() {
           </div>
         </section>
       </Reveal>
-
-      {/* 4h. BLOG PREVIEW (3 LATEST POSTS) */}
-      {posts.length > 0 && (
-        <Reveal>
-          <section className="bg-white py-16">
-            <div className="mx-auto max-w-7xl px-4">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">WEDDING JOURNAL</p>
-                  <h2 className="mt-2 font-playfair text-3xl text-maroon md:text-4xl">Latest Rajasthan Planning Notes</h2>
-                </div>
-                <Link to="/blog" className="btn-outline text-xs">
-                  Explore Journal
-                </Link>
-              </div>
-
-              <div className="mt-8 grid gap-6 md:grid-cols-3">
-                {posts.slice(0, 3).map((post) => (
-                  <article
-                    key={post._id}
-                    className="card group flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-                  >
-                    <Link to={`/blog/${post.slug}`} className="block h-52 overflow-hidden">
-                      <LazyImage
-                        src={post.coverImage?.url}
-                        alt={post.title}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    </Link>
-                    <div className="flex flex-1 flex-col p-5">
-                      <span className="w-fit rounded-full bg-blush px-3 py-1 text-[11px] font-medium text-maroon">
-                        {post.category || 'Planning'}
-                      </span>
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="mt-3 font-playfair text-xl font-semibold text-maroon hover:underline"
-                      >
-                        {post.title}
-                      </Link>
-                      {post.excerpt && <p className="mt-2 line-clamp-2 text-sm text-wine/75">{post.excerpt}</p>}
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-maroon hover:text-gold"
-                      >
-                        Read guide <ArrowRight size={13} />
-                      </Link>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        </Reveal>
-      )}
 
       {/* 4i. FINAL CTA BAND WITH CONSULTATION FORM */}
       <Reveal>

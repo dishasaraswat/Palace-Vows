@@ -27,7 +27,7 @@ export default function VenueCard({ venue }) {
             </span>
           )}
           <span className="rounded-full bg-wine/90 px-2.5 py-1 text-[11px] font-medium text-cream backdrop-blur-sm">
-            {isHeritage ? 'Heritage' : 'Hotel'}
+            {isHeritage ? 'Royal Heritage' : 'Hotel'}
           </span>
         </div>
 

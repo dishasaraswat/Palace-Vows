@@ -49,7 +49,7 @@ export default function Compare() {
             <h2 className="mt-3 font-playfair text-xl text-maroon">{v.name}</h2>
             <ul className="mt-3 space-y-1 text-sm">
               <li>City: {v.city}</li>
-              <li>Type: {v.type}</li>
+              <li>Type: {v.type === 'fort-heritage-resort' ? 'Royal Heritage' : 'Hotel'}</li>
               <li>Starting: ₹{Number(v.priceStarting).toLocaleString('en-IN')}</li>
               <li>Per plate: ₹{Number(v.pricePerPlate).toLocaleString('en-IN')}</li>
               <li>Capacity: {v.capacityMin}–{v.capacityMax}</li>

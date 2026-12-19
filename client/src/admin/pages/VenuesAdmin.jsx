@@ -238,7 +238,7 @@ export default function VenuesAdmin() {
         >
           <option value="">All types</option>
           <option value="hotel">Hotel</option>
-          <option value="fort-heritage-resort">Fort / Heritage / Resort</option>
+          <option value="fort-heritage-resort">Royal Heritage</option>
         </select>
       </div>
 
@@ -354,7 +354,7 @@ export default function VenuesAdmin() {
               />
               <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
                 <option value="hotel">Hotel</option>
-                <option value="fort-heritage-resort">Fort / Heritage / Resort</option>
+                <option value="fort-heritage-resort">Royal Heritage</option>
               </select>
               <select required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
                 <option value="">City</option>

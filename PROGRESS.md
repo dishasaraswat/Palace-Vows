@@ -15,7 +15,7 @@
 - [x] Session persistence (`AuthContext` + `GET /api/auth/me`) — **DONE**
 
 ## Shared UI & Context
-- [x] Navbar (`client/src/components/Navbar.jsx`, with scroll state & "Get Free Quote" CTA) — **DONE**
+- [x] Navbar (`client/src/components/Navbar.jsx`, broad hover/tap dropdowns with descriptions, Plan dropdown & "Get Free Quote" CTA) — **DONE**
 - [x] Footer (`client/src/components/Footer.jsx`) — **DONE**
 - [x] Floating WhatsApp button & mobile sticky bottom bar (`client/src/components/FloatingActions.jsx`) — **DONE**
 - [x] Scroll reveal & skeleton loaders (`client/src/components/Reveal.jsx`, `client/src/components/SkeletonCard.jsx`) — **DONE**
@@ -23,9 +23,10 @@
 - [x] Wishlist context (`client/src/context/WishlistContext.jsx` + `/api/wishlist`) — **DONE**
 
 ## User Pages
-- [x] Home (`/`, full-screen royal hero, floating search bar, DB stats strip, Budget Guide tiers, How It Works, Why Choose Us, Featured Venues carousel, city cards, Featured Vendors, Testimonials slider, FAQ accordion, Blog preview, Consultation CTA form) — **DONE**
+- [x] Home (`/`, full-screen royal hero, floating search bar, DB stats strip, Budget Guide tiers, How It Works, Why Choose Us, Featured Venues carousel, city cards, Featured Vendors, Testimonials slider, FAQ accordion, Consultation CTA form) — **DONE**
 - [x] Get Free Quote (`/get-quote`, single quote form switched by `Settings.quoteFormMode`: built-in Enquiries form or `<GoogleFormEmbed />` with automatic fallback + benefits) — **DONE**
-- [x] Venues (`/venues`, `/venues/hotel`, `/venues/fort-heritage-resort`: filters, sort, pagination) — **DONE**
+- [x] Plan (`/plan/budget-calculator` coming-soon placeholder) — **DONE**
+- [x] Venues (`/venues`, `/venues/hotel`, `/venues/royal-heritage` with `/venues/fort-heritage-resort` redirect: filters, sort, pagination) — **DONE**
 - [x] Venue detail + enquiry (`/venues/:slug` + `EnquiryForm` + `POST /api/enquiries`) — **DONE**
 - [x] Compare (`/compare` + `CompareContext`) — **DONE**
 - [x] Vendors (`/vendors/photographer`, `/vendors/wedding-favor`, `/vendors/:slug`) — **DONE**
@@ -33,7 +34,7 @@
 - [x] Contact (`/contact` + `POST /api/contact`) — **DONE**
 - [x] Wishlist (`/wishlist`) — **DONE**
 - [x] Account (`/account`) — **DONE**
-- [x] About Us / Blog / Privacy / Terms / 404 (`/about-us`, `/about`, `/blog`, `/blog/:slug`, `/privacy`, `/terms`, `*`) — **DONE**
+- [x] About Us / Privacy / Terms / 404 (`/about-us`, `/about`, `/privacy`, `/terms`, `*`) — **DONE**
 
 ## Admin (`/admin`, admin-only)
 - [x] Admin login (`/admin/login` + `POST /api/auth/admin/login` + `ProtectedRoute admin`) — **DONE**
@@ -46,7 +47,6 @@
 - [x] Users (`/admin/users` + `UsersAdmin.jsx` + `/api/users/admin*`) — **DONE**
 - [x] Cities (`/admin/cities` + `CitiesAdmin.jsx` + `/api/cities/admin*`) — **DONE**
 - [x] Static Pages (`/admin/pages` + `StaticPagesAdmin.jsx` + `/api/pages/admin*`) — **DONE**
-- [x] Blog (`/admin/blog` + `BlogAdmin.jsx` + `/api/blog/admin*`) — **DONE**
 - [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`, incl. `quoteFormMode`, Google Form URL/title, happy couples & Budget Guide tiers) — **DONE**
 
 ## Tested
@@ -64,3 +64,4 @@
 - **Static Pages, Blog, About Us & Google Form Settings** (`npm run build`, `npm run seed`, `/about-us`, `/blog`, `/blog/:slug`, `/api/pages/about-us`, `/api/blog`, `/api/blog/:slug`, `/api/pages/admin`, `/api/blog/admin`, `/api/settings`, `PUT /api/settings/admin`) — **PASS**
 - **Palace Vows UI Redesign, Get Quote, Consultation Enquiries & Mobile View** (`npm run build`, `/`, `/get-quote`, `/venues/:slug`, `/api/settings/stats`, `/api/settings` budgetTiers, `POST /api/enquiries` kind=`consultation`, desktop `1280x720` & mobile `375x812` browser verification) — **PASS**
 - **Quote Form Mode Switch** (`npm run build`, `quoteFormMode` `builtin` vs `google` + empty-URL fallback on `/get-quote`, `/admin/settings`, `/contact`, `/join-network`, Footer) — **PASS**
+- **Navbar Dropdowns, Royal Heritage Rename, Plan Placeholder & Blog Removal** (`npm run build`, broad hover/tap dropdowns, `/plan/budget-calculator`, `/venues/royal-heritage` + `/venues/fort-heritage-resort` redirect, Blog removed from UI/routes/admin) — **PASS**

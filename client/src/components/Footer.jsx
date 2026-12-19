@@ -22,8 +22,8 @@ export default function Footer() {
             <Link className="block hover:text-gold" to="/venues/hotel">
               Hotels
             </Link>
-            <Link className="block hover:text-gold" to="/venues/fort-heritage-resort">
-              Forts & heritage
+            <Link className="block hover:text-gold" to="/venues/royal-heritage">
+              Royal Heritage
             </Link>
             <Link className="block hover:text-gold" to="/vendors/photographer">
               Photographers
@@ -35,9 +35,6 @@ export default function Footer() {
           <div className="space-y-2 text-sm text-cream/80">
             <Link className="block hover:text-gold" to="/about-us">
               About Us
-            </Link>
-            <Link className="block hover:text-gold" to="/blog">
-              Blog
             </Link>
             <Link className="block hover:text-gold" to="/contact">
               Contact Us

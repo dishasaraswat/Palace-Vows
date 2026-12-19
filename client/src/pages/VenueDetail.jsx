@@ -38,7 +38,9 @@ export default function VenueDetail() {
       </Helmet>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-gold">{venue.city}</p>
+          <p className="text-xs uppercase tracking-widest text-gold">
+            {venue.city} · {venue.type === 'fort-heritage-resort' ? 'Royal Heritage' : 'Hotel'}
+          </p>
           <h1 className="font-playfair text-4xl text-maroon">{venue.name}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">

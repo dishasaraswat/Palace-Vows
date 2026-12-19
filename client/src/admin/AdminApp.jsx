@@ -11,7 +11,6 @@ import {
   Users,
   ClipboardList,
   BookOpen,
-  Newspaper,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Dashboard from './pages/Dashboard';
@@ -24,7 +23,6 @@ import UsersAdmin from './pages/UsersAdmin';
 import CitiesAdmin from './pages/CitiesAdmin';
 import SettingsAdmin from './pages/SettingsAdmin';
 import StaticPagesAdmin from './pages/StaticPagesAdmin';
-import BlogAdmin from './pages/BlogAdmin';
 
 const links = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
@@ -36,7 +34,6 @@ const links = [
   { to: '/admin/users', icon: Users, label: 'Users' },
   { to: '/admin/cities', icon: MapPin, label: 'Cities' },
   { to: '/admin/pages', icon: BookOpen, label: 'Static Pages' },
-  { to: '/admin/blog', icon: Newspaper, label: 'Blog' },
   { to: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -90,7 +87,6 @@ export default function AdminApp() {
             <Route path="users" element={<UsersAdmin />} />
             <Route path="cities" element={<CitiesAdmin />} />
             <Route path="pages" element={<StaticPagesAdmin />} />
-            <Route path="blog" element={<BlogAdmin />} />
             <Route path="settings" element={<SettingsAdmin />} />
           </Routes>
         </div>
