@@ -16,8 +16,85 @@ async function getSingleton() {
   if (!s.budgetCalculatorRates || typeof s.budgetCalculatorRates !== 'object' || !s.budgetCalculatorRates.tiers) {
     s.budgetCalculatorRates = Settings.DEFAULT_CALCULATOR_RATES;
   }
+  if (!Array.isArray(s.heroSlides)) {
+    s.heroSlides = [];
+  }
   return s;
 }
+
+function firstCloudinaryImage(venue) {
+  const imgs = Array.isArray(venue?.images) ? venue.images : [];
+  const cloud = imgs.find((i) => i?.url && /res\.cloudinary\.com/i.test(i.url));
+  return cloud?.url || imgs.find((i) => i?.url)?.url || '';
+}
+
+const getHeroSlides = asyncHandler(async (_req, res) => {
+  const s = await getSingleton();
+
+  // 1. Admin manual override if configured
+  if (Array.isArray(s.heroSlides) && s.heroSlides.length > 0) {
+    const venueIds = s.heroSlides.map((x) => x.venueId).filter(Boolean);
+    const venueDocs = venueIds.length
+      ? await Venue.find({ _id: { $in: venueIds }, active: true }).select('name slug city images').lean()
+      : [];
+    const byId = new Map(venueDocs.map((v) => [String(v._id), v]));
+
+    const manualSlides = s.heroSlides
+      .slice(0, 5)
+      .map((item) => {
+        const v = item.venueId ? byId.get(String(item.venueId)) : null;
+        const imageUrl = item.imageUrl || firstCloudinaryImage(v);
+        if (!imageUrl) return null;
+        return {
+          imageUrl,
+          title: item.title || v?.name || 'Royal Rajasthan Venue',
+          city: item.city || v?.city || 'Rajasthan',
+          caption: item.caption || '',
+          slug: item.venueSlug || v?.slug || '',
+        };
+      })
+      .filter(Boolean);
+
+    if (manualSlides.length > 0) {
+      return res.json({ slides: manualSlides, source: 'manual' });
+    }
+  }
+
+  // 2. Automatic DB selection: featured & active (priority: Royal Heritage + Cloudinary), fill to 4-5 from active
+  const activeVenues = await Venue.find({
+    active: true,
+    'images.0.url': { $exists: true, $ne: '' },
+  })
+    .select('name slug city type featured images')
+    .sort({ featured: -1, createdAt: -1 })
+    .lean();
+
+  const score = (v) => {
+    const hasCloud = (v.images || []).some((i) => i?.url && /res\.cloudinary\.com/i.test(i.url));
+    const isHeritage = v.type === 'fort-heritage-resort';
+    return (hasCloud ? 16 : 0) + (v.featured ? 8 : 0) + (isHeritage ? 4 : 0);
+  };
+
+  const sorted = [...activeVenues].sort((a, b) => score(b) - score(a));
+  const picked = [];
+  const seenImages = new Set();
+
+  for (const v of sorted) {
+    if (picked.length >= 5) break;
+    const img = firstCloudinaryImage(v);
+    if (!img || seenImages.has(img)) continue;
+    seenImages.add(img);
+    picked.push({
+      imageUrl: img,
+      title: v.name,
+      city: v.city,
+      caption: '',
+      slug: v.slug,
+    });
+  }
+
+  res.json({ slides: picked, source: 'auto' });
+});
 
 const getPublic = asyncHandler(async (_req, res) => {
   res.json(await getSingleton());
@@ -53,6 +130,7 @@ const update = asyncHandler(async (req, res) => {
     happyCouples,
     budgetTiers,
     budgetCalculatorRates,
+    heroSlides,
   } = req.body;
   if (phone !== undefined) s.phone = phone;
   if (email !== undefined) s.email = email;
@@ -141,8 +219,36 @@ const update = asyncHandler(async (req, res) => {
     s.budgetCalculatorRates = parsedRates;
     s.markModified('budgetCalculatorRates');
   }
+  if (heroSlides !== undefined) {
+    let parsedSlides = heroSlides;
+    if (typeof parsedSlides === 'string') {
+      try {
+        parsedSlides = JSON.parse(parsedSlides);
+      } catch {
+        const err = new Error('Hero slides must be valid JSON');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+    if (!Array.isArray(parsedSlides)) {
+      const err = new Error('Hero slides must be an array');
+      err.statusCode = 400;
+      throw err;
+    }
+    s.heroSlides = parsedSlides
+      .slice(0, 5)
+      .filter((item) => item && (item.venueId || String(item.imageUrl || '').trim()))
+      .map((item) => ({
+        venueId: item.venueId || undefined,
+        venueSlug: String(item.venueSlug || '').trim(),
+        imageUrl: String(item.imageUrl || '').trim(),
+        title: String(item.title || '').trim(),
+        city: String(item.city || '').trim(),
+        caption: String(item.caption || '').trim(),
+      }));
+  }
   await s.save();
   res.json(s);
 });
 
-module.exports = { getPublic, getStats, update };
+module.exports = { getPublic, getStats, getHeroSlides, update };

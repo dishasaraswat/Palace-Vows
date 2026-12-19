@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import api from '../../api/axios';
+import api, { mediaUrl, onImgError } from '../../api/axios';
 import Spinner from '../../components/Spinner';
 import { DEFAULT_CALCULATOR_RATES } from '../../utils/budgetCalculator';
 
@@ -45,10 +45,13 @@ const empty = {
   happyCouples: 450,
   budgetTiers: DEFAULT_TIERS,
   budgetCalculatorRatesText: JSON.stringify(DEFAULT_CALCULATOR_RATES, null, 2),
+  heroSlides: [],
 };
 
 export default function SettingsAdmin() {
   const [form, setForm] = useState(empty);
+  const [venues, setVenues] = useState([]);
+  const [uploadingIdx, setUploadingIdx] = useState(-1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -57,8 +60,12 @@ export default function SettingsAdmin() {
     setLoading(true);
     setError('');
     try {
-      const r = await api.get('/settings');
+      const [r, vRes] = await Promise.all([
+        api.get('/settings'),
+        api.get('/venues/admin', { params: { limit: 150 } }).catch(() => ({ data: { items: [] } })),
+      ]);
       const d = r.data || {};
+      setVenues(vRes.data?.items || []);
       setForm({
         phone: d.phone || '',
         email: d.email || '',
@@ -80,6 +87,16 @@ export default function SettingsAdmin() {
           null,
           2
         ),
+        heroSlides: Array.isArray(d.heroSlides)
+          ? d.heroSlides.map((sl) => ({
+              venueId: sl.venueId || '',
+              venueSlug: sl.venueSlug || '',
+              imageUrl: sl.imageUrl || '',
+              title: sl.title || '',
+              city: sl.city || '',
+              caption: sl.caption || '',
+            }))
+          : [],
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load settings');
@@ -166,6 +183,17 @@ export default function SettingsAdmin() {
           description: String(t.description || '').trim(),
         })),
         budgetCalculatorRates: parsedCalcRates,
+        heroSlides: form.heroSlides
+          .slice(0, 5)
+          .filter((sl) => sl.venueId || (sl.imageUrl && sl.imageUrl.trim()))
+          .map((sl) => ({
+            venueId: sl.venueId || undefined,
+            venueSlug: (sl.venueSlug || '').trim(),
+            imageUrl: (sl.imageUrl || '').trim(),
+            title: (sl.title || '').trim(),
+            city: (sl.city || '').trim(),
+            caption: (sl.caption || '').trim(),
+          })),
       };
       const r = await api.put('/settings/admin', payload);
       const d = r.data || payload;
@@ -190,6 +218,16 @@ export default function SettingsAdmin() {
           null,
           2
         ),
+        heroSlides: Array.isArray(d.heroSlides)
+          ? d.heroSlides.map((sl) => ({
+              venueId: sl.venueId || '',
+              venueSlug: sl.venueSlug || '',
+              imageUrl: sl.imageUrl || '',
+              title: sl.title || '',
+              city: sl.city || '',
+              caption: sl.caption || '',
+            }))
+          : [],
       });
       toast.success('Settings saved');
       window.dispatchEvent(new Event('ce-settings-updated'));
@@ -480,6 +518,194 @@ export default function SettingsAdmin() {
             value={form.budgetCalculatorRatesText}
             onChange={(e) => setForm({ ...form, budgetCalculatorRatesText: e.target.value })}
           />
+        </div>
+
+        <div className="space-y-4 border-t border-blush pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-playfair text-xl text-maroon">Hero slides</h2>
+              <p className="text-xs text-wine/70">
+                Optional override (up to 5 slides). Leave empty to auto-select featured Royal Heritage venues from DB.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              {form.heroSlides.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-outline px-3 py-1.5 text-xs"
+                  onClick={() => setForm({ ...form, heroSlides: [] })}
+                >
+                  Clear all (auto)
+                </button>
+              )}
+              {form.heroSlides.length < 5 && (
+                <button
+                  type="button"
+                  className="btn-outline px-3 py-1.5 text-xs"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      heroSlides: [
+                        ...form.heroSlides,
+                        { venueId: '', venueSlug: '', imageUrl: '', title: '', city: '', caption: '' },
+                      ],
+                    })
+                  }
+                >
+                  + Add slide
+                </button>
+              )}
+            </div>
+          </div>
+
+          {form.heroSlides.length === 0 ? (
+            <p className="rounded-2xl bg-cream/70 p-4 text-xs text-wine/70">
+              Using automatic selection from active featured Royal Heritage venues in the database.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {form.heroSlides.map((sl, idx) => (
+                <div key={idx} className="grid gap-3 rounded-2xl border border-blush bg-cream/60 p-4 sm:grid-cols-2">
+                  <div className="flex items-center justify-between sm:col-span-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-maroon">
+                      Slide {idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      className="text-xs text-wine hover:text-maroon hover:underline"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          heroSlides: form.heroSlides.filter((_, i) => i !== idx),
+                        })
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs text-wine/70">Pick a Venue (optional)</label>
+                    <select
+                      value={sl.venueId}
+                      onChange={(e) => {
+                        const chosen = venues.find((v) => v._id === e.target.value);
+                        const next = [...form.heroSlides];
+                        next[idx] = chosen
+                          ? {
+                              ...next[idx],
+                              venueId: chosen._id,
+                              venueSlug: chosen.slug,
+                              imageUrl: chosen.images?.[0]?.url || next[idx].imageUrl,
+                              title: chosen.name,
+                              city: chosen.city,
+                            }
+                          : { ...next[idx], venueId: '', venueSlug: '' };
+                        setForm({ ...form, heroSlides: next });
+                      }}
+                    >
+                      <option value="">-- Custom image / caption --</option>
+                      {venues.map((v) => (
+                        <option key={v._id} value={v._id}>
+                          {v.name} ({v.city})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs text-wine/70">Image URL</label>
+                    <input
+                      placeholder="https://res.cloudinary.com/..."
+                      value={sl.imageUrl}
+                      onChange={(e) => {
+                        const next = [...form.heroSlides];
+                        next[idx] = { ...next[idx], imageUrl: e.target.value };
+                        setForm({ ...form, heroSlides: next });
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs text-wine/70">Or upload image</label>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingIdx === idx}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingIdx(idx);
+                        try {
+                          const fd = new FormData();
+                          fd.append('image', file);
+                          const up = await api.post('/upload', fd);
+                          const next = [...form.heroSlides];
+                          next[idx] = { ...next[idx], imageUrl: up.data?.url || '' };
+                          setForm({ ...form, heroSlides: next });
+                          toast.success('Slide image uploaded');
+                        } catch (err) {
+                          toast.error(err.response?.data?.message || 'Upload failed');
+                        } finally {
+                          setUploadingIdx(-1);
+                        }
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs text-wine/70">Title / Venue Name</label>
+                    <input
+                      placeholder="e.g. Samode Palace"
+                      value={sl.title}
+                      onChange={(e) => {
+                        const next = [...form.heroSlides];
+                        next[idx] = { ...next[idx], title: e.target.value };
+                        setForm({ ...form, heroSlides: next });
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs text-wine/70">City</label>
+                    <input
+                      placeholder="e.g. Jaipur"
+                      value={sl.city}
+                      onChange={(e) => {
+                        const next = [...form.heroSlides];
+                        next[idx] = { ...next[idx], city: e.target.value };
+                        setForm({ ...form, heroSlides: next });
+                      }}
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs text-wine/70">Caption override (optional)</label>
+                    <input
+                      placeholder="Optional caption text"
+                      value={sl.caption}
+                      onChange={(e) => {
+                        const next = [...form.heroSlides];
+                        next[idx] = { ...next[idx], caption: e.target.value };
+                        setForm({ ...form, heroSlides: next });
+                      }}
+                    />
+                  </div>
+
+                  {sl.imageUrl && (
+                    <div className="sm:col-span-2">
+                      <img
+                        src={mediaUrl(sl.imageUrl)}
+                        alt={sl.title || `Slide ${idx + 1}`}
+                        onError={onImgError}
+                        className="h-24 w-44 rounded-xl object-cover"
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <button className="btn-primary w-fit" disabled={saving}>

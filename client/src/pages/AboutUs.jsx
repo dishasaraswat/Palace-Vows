@@ -6,7 +6,8 @@ import api from '../api/axios';
 import LazyImage from '../components/LazyImage';
 import { sanitizeRichContent } from '../utils/sanitizeRichContent';
 
-const DEFAULT_HERO = 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1600&q=80';
+const DEFAULT_HERO =
+  'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1920,q_auto,f_auto/v1797315517/colors-events/hotqyg0vbbuaycbxhk2e.webp';
 
 const DEFAULT_STORY = `<h2>Born in Jaipur, Built for Calm Royal Celebrations</h2>
 <p>Palace Vows is a Jaipur-born wedding venue and vendor curation desk dedicated exclusively to Rajasthan. From sandstone courtyards in the Pink City to lakeside palaces in Udaipur and golden forts in Jaisalmer, we help families discover spaces that feel authentic, warm, and deeply personal.</p>

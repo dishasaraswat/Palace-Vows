@@ -28,11 +28,13 @@ import VenueCard from '../components/VenueCard';
 import VendorCard from '../components/VendorCard';
 import LazyImage from '../components/LazyImage';
 import Reveal from '../components/Reveal';
+import HeroSlider, { optimizeCloudinaryUrl } from '../components/HeroSlider';
 import { HomeSkeleton } from '../components/SkeletonCard';
 import { useSettings } from '../context/SettingsContext';
 import { useAuth } from '../context/AuthContext';
 
-const DEFAULT_HERO_IMG = 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1800&q=80';
+const DEFAULT_HERO_IMG =
+  'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1920,q_auto,f_auto/v1797315517/colors-events/hotqyg0vbbuaycbxhk2e.webp';
 
 const DEFAULT_BUDGET_TIERS = [
   {
@@ -62,22 +64,26 @@ const CITY_VISUALS = [
   {
     name: 'Jaipur',
     tagline: 'Pink City Courtyards & Amber Forts',
-    image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1200&q=80',
+    image:
+      'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1200,q_auto,f_auto/v1797315538/colors-events/mrjgib84umadolk9htnj.webp',
   },
   {
     name: 'Udaipur',
     tagline: 'Lakeside Palaces & Aravalli Sunsets',
-    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=80',
+    image:
+      'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1200,q_auto,f_auto/v1797315667/colors-events/zgzbsclqaf0wmc78d2ys.webp',
   },
   {
     name: 'Jodhpur',
     tagline: 'Blue City Ramparts & Sandstone Stays',
-    image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&q=80',
+    image:
+      'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1200,q_auto,f_auto/v1797315380/colors-events/m8amxpxwodbos5fsf1su.webp',
   },
   {
     name: 'Jaisalmer',
     tagline: 'Golden Desert Forts & Starlit Lawns',
-    image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1200&q=80',
+    image:
+      'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1200,q_auto,f_auto/v1797315517/colors-events/hotqyg0vbbuaycbxhk2e.webp',
   },
   {
     name: 'Pushkar',
@@ -188,6 +194,7 @@ export default function Home() {
   const [cities, setCities] = useState([]);
   const [venues, setVenues] = useState([]);
   const [vendors, setVendors] = useState([]);
+  const [heroSlides, setHeroSlides] = useState([]);
   const [stats, setStats] = useState({ venues: 12, cities: 20, vendors: 12, couples: 450 });
   const [loading, setLoading] = useState(true);
 
@@ -211,14 +218,30 @@ export default function Home() {
       api.get('/venues', { params: { featured: true, limit: 9 } }),
       api.get('/vendors', { params: { featured: true, limit: 6 } }),
       api.get('/settings/stats').catch(() => ({ data: null })),
+      api.get('/settings/hero-slides').catch(() => ({ data: null })),
     ])
-      .then(([c, v, d, st]) => {
+      .then(([c, v, d, st, hs]) => {
         const cityList = Array.isArray(c.data) ? c.data : [];
         const venueList = v.data?.items || [];
         const vendorList = d.data?.items || [];
         setCities(cityList);
         setVenues(venueList);
         setVendors(vendorList);
+        if (Array.isArray(hs?.data?.slides)) {
+          setHeroSlides(hs.data.slides);
+        } else {
+          setHeroSlides(
+            venueList
+              .filter((item) => item.images?.[0]?.url)
+              .slice(0, 5)
+              .map((item) => ({
+                imageUrl: item.images[0].url,
+                title: item.name,
+                city: item.city,
+                slug: item.slug,
+              }))
+          );
+        }
         if (st?.data) {
           setStats(st.data);
         } else {
@@ -234,7 +257,9 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const heroImage = venues.find((v) => v.images?.[0]?.url)?.images?.[0]?.url || DEFAULT_HERO_IMG;
+  const firstSlideUrl = heroSlides[0]?.imageUrl
+    ? optimizeCloudinaryUrl(heroSlides[0].imageUrl)
+    : DEFAULT_HERO_IMG;
   const budgetTiers =
     Array.isArray(s.budgetTiers) && s.budgetTiers.length > 0 ? s.budgetTiers : DEFAULT_BUDGET_TIERS;
 
@@ -305,43 +330,37 @@ export default function Home() {
           name="description"
           content="Discover verified royal wedding venues, forts, heritage hotels, and wedding vendors across Rajasthan with Palace Vows."
         />
+        {heroSlides.length > 0 && <link rel="preload" as="image" href={firstSlideUrl} />}
       </Helmet>
 
-      {/* 1. FULL-SCREEN HERO */}
-      <section className="relative flex min-h-[88vh] items-center justify-center overflow-hidden bg-wine text-cream">
-        <div className="absolute inset-0">
-          <LazyImage src={heroImage} alt="Royal Wedding Venue in Rajasthan" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-wine/60 to-wine/95" />
-        </div>
+      {/* 1. FULL-SCREEN HERO SLIDER */}
+      <HeroSlider slides={heroSlides}>
+        <p className="text-xs font-medium uppercase tracking-[0.35em] text-gold">RAJASTHAN ROYAL WEDDINGS</p>
+        <h1 className="mt-4 font-playfair text-3xl font-bold leading-tight text-cream sm:text-5xl md:text-6xl">
+          Find Your Royal Wedding Venue in Rajasthan
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-sm text-cream/90 sm:mt-5 sm:text-base md:text-lg">
+          Curated heritage forts, lakeside palaces, and grand courtyard hotels across Jaipur, Udaipur, Jodhpur &amp;
+          Jaisalmer.
+        </p>
 
-        <div className="relative z-10 mx-auto max-w-5xl px-4 pb-24 pt-32 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.35em] text-gold">RAJASTHAN ROYAL WEDDINGS</p>
-          <h1 className="mt-4 font-playfair text-4xl font-bold leading-tight text-cream sm:text-5xl md:text-6xl">
-            Find Your Royal Wedding Venue in Rajasthan
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-cream/90 md:text-lg">
-            Curated heritage forts, lakeside palaces, and grand courtyard hotels across Jaipur, Udaipur, Jodhpur &amp;
-            Jaisalmer.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/get-quote"
-              className="inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-wine shadow-xl transition hover:-translate-y-0.5 hover:bg-cream"
-            >
-              <Sparkles size={16} /> Get Free Quote
-            </Link>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-gold/80 bg-wine/60 px-7 py-3.5 text-sm font-semibold text-cream backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#25D366] hover:bg-[#25D366]"
-            >
-              <MessageCircle size={16} /> WhatsApp us
-            </a>
-          </div>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4">
+          <Link
+            to="/get-quote"
+            className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-wine shadow-xl transition hover:-translate-y-0.5 hover:bg-cream sm:px-7 sm:py-3.5"
+          >
+            <Sparkles size={16} /> Get Free Quote
+          </Link>
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-gold/80 bg-wine/60 px-6 py-3 text-sm font-semibold text-cream backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#25D366] hover:bg-[#25D366] sm:px-7 sm:py-3.5"
+          >
+            <MessageCircle size={16} /> WhatsApp us
+          </a>
         </div>
-      </section>
+      </HeroSlider>
 
       {/* FLOATING SEARCH BAR OVERLAPPING HERO EDGE */}
       <div className="relative z-20 mx-auto -mt-12 max-w-5xl px-4">

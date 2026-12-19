@@ -133,6 +133,19 @@ const settingsSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: () => DEFAULT_CALCULATOR_RATES,
     },
+    heroSlides: {
+      type: [
+        {
+          venueId: { type: mongoose.Schema.Types.ObjectId, ref: 'Venue' },
+          venueSlug: { type: String, default: '', trim: true },
+          imageUrl: { type: String, default: '', trim: true },
+          title: { type: String, default: '', trim: true },
+          city: { type: String, default: '', trim: true },
+          caption: { type: String, default: '', trim: true },
+        },
+      ],
+      default: () => [],
+    },
   },
   { timestamps: true }
 );
