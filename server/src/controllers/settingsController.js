@@ -13,6 +13,9 @@ async function getSingleton() {
   if (!['google', 'builtin'].includes(s.quoteFormMode)) {
     s.quoteFormMode = 'builtin';
   }
+  if (!s.budgetCalculatorRates || typeof s.budgetCalculatorRates !== 'object' || !s.budgetCalculatorRates.tiers) {
+    s.budgetCalculatorRates = Settings.DEFAULT_CALCULATOR_RATES;
+  }
   return s;
 }
 
@@ -49,6 +52,7 @@ const update = asyncHandler(async (req, res) => {
     quoteFormMode,
     happyCouples,
     budgetTiers,
+    budgetCalculatorRates,
   } = req.body;
   if (phone !== undefined) s.phone = phone;
   if (email !== undefined) s.email = email;
@@ -106,6 +110,36 @@ const update = asyncHandler(async (req, res) => {
   if (socials) {
     const currentSocials = s.socials?.toObject ? s.socials.toObject() : s.socials || {};
     s.socials = { ...currentSocials, ...socials };
+  }
+  if (budgetCalculatorRates !== undefined) {
+    let parsedRates = budgetCalculatorRates;
+    if (typeof parsedRates === 'string') {
+      try {
+        parsedRates = JSON.parse(parsedRates);
+      } catch {
+        const err = new Error('Budget Calculator Rates must be valid JSON');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+    if (!parsedRates || typeof parsedRates !== 'object' || Array.isArray(parsedRates)) {
+      const err = new Error('Budget Calculator Rates must be a JSON object');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (!parsedRates.tiers || typeof parsedRates.tiers !== 'object') {
+      const err = new Error('Budget Calculator Rates must include a "tiers" object');
+      err.statusCode = 400;
+      throw err;
+    }
+    const buf = Number(parsedRates.bufferPercent);
+    if (Number.isNaN(buf) || buf < 0 || buf > 50) {
+      const err = new Error('bufferPercent must be a number between 0 and 50');
+      err.statusCode = 400;
+      throw err;
+    }
+    s.budgetCalculatorRates = parsedRates;
+    s.markModified('budgetCalculatorRates');
   }
   await s.save();
   res.json(s);

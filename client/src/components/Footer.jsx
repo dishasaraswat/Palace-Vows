@@ -4,7 +4,7 @@ import { useSettings } from '../context/SettingsContext';
 export default function Footer() {
   const s = useSettings() || {};
   return (
-    <footer className="mt-16 border-t border-blush bg-wine pb-28 text-cream md:pb-0">
+    <footer className="mt-16 border-t border-blush bg-wine pb-28 text-cream md:pb-0 print:hidden">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
         <div>
           <p className="font-playfair text-2xl text-gold">Palace Vows</p>
@@ -35,6 +35,9 @@ export default function Footer() {
           <div className="space-y-2 text-sm text-cream/80">
             <Link className="block hover:text-gold" to="/about-us">
               About Us
+            </Link>
+            <Link className="block hover:text-gold" to="/plan/budget-calculator">
+              Budget Calculator
             </Link>
             <Link className="block hover:text-gold" to="/contact">
               Contact Us

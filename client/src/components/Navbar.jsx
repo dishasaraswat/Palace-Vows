@@ -175,7 +175,7 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className={`${positionClass} z-50 transition-all duration-300 ${bgClass}`}>
+    <header className={`${positionClass} z-50 transition-all duration-300 print:hidden ${bgClass}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-maroon font-playfair text-lg text-gold shadow-sm">

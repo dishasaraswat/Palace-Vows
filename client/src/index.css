@@ -45,3 +45,14 @@ select,
 textarea {
   @apply w-full rounded-xl border border-blush bg-white px-4 py-2.5 text-sm outline-none ring-gold/40 transition focus:ring-2;
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .print-clean {
+    box-shadow: none !important;
+    border: 1px solid #e5d5d8 !important;
+  }
+}

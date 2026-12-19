@@ -24,6 +24,76 @@ const DEFAULT_BUDGET_TIERS = [
   },
 ];
 
+const DEFAULT_CALCULATOR_RATES = {
+  tiers: {
+    essential: {
+      label: 'Essential',
+      rangeLabel: '₹15L – ₹30L',
+      description: 'Intimate, well-managed city hotel with key wedding vendors',
+      plateRate: 2200,
+      decorPerFn: 120000,
+      photoPerFn: 55000,
+      plannerBase: 175000,
+      stayPerGuest: 2500,
+      entertainmentPerFn: 55000,
+      attireBase: 150000,
+    },
+    classic: {
+      label: 'Classic',
+      rangeLabel: '₹30L – ₹60L',
+      description: 'Heritage hotel or haveli with named photographer and full decor',
+      plateRate: 3500,
+      decorPerFn: 250000,
+      photoPerFn: 100000,
+      plannerBase: 350000,
+      stayPerGuest: 4500,
+      entertainmentPerFn: 110000,
+      attireBase: 300000,
+    },
+    grand: {
+      label: 'Grand',
+      rangeLabel: '₹60L – ₹1.2Cr',
+      description: 'Palace or fort venue with premium vendors and designer decor',
+      plateRate: 5500,
+      decorPerFn: 500000,
+      photoPerFn: 180000,
+      plannerBase: 650000,
+      stayPerGuest: 8000,
+      entertainmentPerFn: 220000,
+      attireBase: 550000,
+    },
+    royal: {
+      label: 'Royal',
+      rangeLabel: '₹1.2Cr+',
+      description: 'Iconic palace takeover with top planner and headline entertainment',
+      plateRate: 8500,
+      decorPerFn: 950000,
+      photoPerFn: 320000,
+      plannerBase: 1200000,
+      stayPerGuest: 14000,
+      entertainmentPerFn: 450000,
+      attireBase: 950000,
+    },
+  },
+  cityMultipliers: {
+    Udaipur: 1.25,
+    Jaisalmer: 1.2,
+    Jodhpur: 1.15,
+    Jaipur: 1.1,
+    Kumbhalgarh: 1.1,
+    Ranthambore: 1.15,
+    Neemrana: 1.05,
+    Pushkar: 1.0,
+    Bikaner: 0.95,
+    default: 1.0,
+  },
+  venueTypeMultipliers: {
+    hotel: 1.0,
+    'fort-heritage-resort': 1.22,
+  },
+  bufferPercent: 10,
+};
+
 const budgetTierSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -59,11 +129,16 @@ const settingsSchema = new mongoose.Schema(
     quoteFormMode: { type: String, enum: ['google', 'builtin'], default: 'builtin' },
     happyCouples: { type: Number, default: 450 },
     budgetTiers: { type: [budgetTierSchema], default: () => DEFAULT_BUDGET_TIERS },
+    budgetCalculatorRates: {
+      type: mongoose.Schema.Types.Mixed,
+      default: () => DEFAULT_CALCULATOR_RATES,
+    },
   },
   { timestamps: true }
 );
 
 const Settings = mongoose.model('Settings', settingsSchema);
 Settings.DEFAULT_BUDGET_TIERS = DEFAULT_BUDGET_TIERS;
+Settings.DEFAULT_CALCULATOR_RATES = DEFAULT_CALCULATOR_RATES;
 
 module.exports = Settings;

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import {
   ArrowRight,
   Building2,
+  Calculator,
   CalendarCheck,
   Camera,
   CheckCircle2,
@@ -474,6 +475,28 @@ export default function Home() {
                   </Link>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-10 flex flex-col items-center justify-between gap-5 rounded-3xl border border-gold/40 bg-white p-6 shadow-card sm:flex-row sm:p-8">
+              <div className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blush text-maroon">
+                  <Calculator size={24} className="text-gold" />
+                </span>
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-[0.25em] text-gold">INTERACTIVE PLANNER</p>
+                  <h3 className="mt-1 font-playfair text-2xl text-maroon">Wedding Budget Calculator</h3>
+                  <p className="mt-1 text-sm text-wine/75">
+                    Dial in your guest count, number of functions, Rajasthan city, and Hotel vs Royal Heritage to see
+                    an itemised cost breakdown in seconds.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/plan/budget-calculator"
+                className="btn-primary shrink-0 bg-gold px-6 py-3 font-semibold text-wine hover:bg-maroon hover:text-cream"
+              >
+                Open Budget Calculator <ArrowRight size={16} />
+              </Link>
             </div>
           </div>
         </section>

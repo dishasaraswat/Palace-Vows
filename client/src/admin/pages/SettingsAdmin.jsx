@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import Spinner from '../../components/Spinner';
+import { DEFAULT_CALCULATOR_RATES } from '../../utils/budgetCalculator';
 
 const DEFAULT_TIERS = [
   {
@@ -43,6 +44,7 @@ const empty = {
   quoteFormMode: 'builtin',
   happyCouples: 450,
   budgetTiers: DEFAULT_TIERS,
+  budgetCalculatorRatesText: JSON.stringify(DEFAULT_CALCULATOR_RATES, null, 2),
 };
 
 export default function SettingsAdmin() {
@@ -73,6 +75,11 @@ export default function SettingsAdmin() {
         quoteFormMode: d.quoteFormMode === 'google' ? 'google' : 'builtin',
         happyCouples: d.happyCouples ?? 450,
         budgetTiers: Array.isArray(d.budgetTiers) && d.budgetTiers.length > 0 ? d.budgetTiers : DEFAULT_TIERS,
+        budgetCalculatorRatesText: JSON.stringify(
+          d.budgetCalculatorRates && d.budgetCalculatorRates.tiers ? d.budgetCalculatorRates : DEFAULT_CALCULATOR_RATES,
+          null,
+          2
+        ),
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load settings');
@@ -117,6 +124,23 @@ export default function SettingsAdmin() {
       return;
     }
 
+    let parsedCalcRates;
+    try {
+      parsedCalcRates = JSON.parse(form.budgetCalculatorRatesText);
+      if (!parsedCalcRates || typeof parsedCalcRates !== 'object' || !parsedCalcRates.tiers) {
+        toast.error('Budget Calculator Rates JSON must contain a "tiers" object');
+        return;
+      }
+      const buf = Number(parsedCalcRates.bufferPercent);
+      if (Number.isNaN(buf) || buf < 0 || buf > 50) {
+        toast.error('Budget Calculator bufferPercent must be between 0 and 50');
+        return;
+      }
+    } catch {
+      toast.error('Budget Calculator Rates must be valid JSON');
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = {
@@ -141,6 +165,7 @@ export default function SettingsAdmin() {
           range: String(t.range || '').trim(),
           description: String(t.description || '').trim(),
         })),
+        budgetCalculatorRates: parsedCalcRates,
       };
       const r = await api.put('/settings/admin', payload);
       const d = r.data || payload;
@@ -160,6 +185,11 @@ export default function SettingsAdmin() {
         quoteFormMode: d.quoteFormMode === 'google' ? 'google' : 'builtin',
         happyCouples: d.happyCouples ?? 450,
         budgetTiers: Array.isArray(d.budgetTiers) && d.budgetTiers.length > 0 ? d.budgetTiers : DEFAULT_TIERS,
+        budgetCalculatorRatesText: JSON.stringify(
+          d.budgetCalculatorRates && d.budgetCalculatorRates.tiers ? d.budgetCalculatorRates : parsedCalcRates,
+          null,
+          2
+        ),
       });
       toast.success('Settings saved');
       window.dispatchEvent(new Event('ce-settings-updated'));
@@ -402,6 +432,54 @@ export default function SettingsAdmin() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="space-y-3 border-t border-blush pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-playfair text-xl text-maroon">Budget Calculator Rates</h2>
+              <p className="text-xs text-wine/70">
+                JSON controlling per-tier plate/function/stay rates, city multipliers, Hotel vs Royal Heritage
+                multipliers, and buffer %.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn-outline px-3 py-1.5 text-xs"
+                onClick={() => {
+                  try {
+                    const obj = JSON.parse(form.budgetCalculatorRatesText);
+                    setForm({ ...form, budgetCalculatorRatesText: JSON.stringify(obj, null, 2) });
+                    toast.success('JSON formatted');
+                  } catch {
+                    toast.error('Invalid JSON — fix syntax before formatting');
+                  }
+                }}
+              >
+                Format JSON
+              </button>
+              <button
+                type="button"
+                className="btn-outline px-3 py-1.5 text-xs"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    budgetCalculatorRatesText: JSON.stringify(DEFAULT_CALCULATOR_RATES, null, 2),
+                  })
+                }
+              >
+                Reset default rates
+              </button>
+            </div>
+          </div>
+          <textarea
+            rows={14}
+            spellCheck={false}
+            className="font-mono text-xs leading-relaxed"
+            value={form.budgetCalculatorRatesText}
+            onChange={(e) => setForm({ ...form, budgetCalculatorRatesText: e.target.value })}
+          />
         </div>
 
         <button className="btn-primary w-fit" disabled={saving}>

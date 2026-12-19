@@ -23,9 +23,9 @@
 - [x] Wishlist context (`client/src/context/WishlistContext.jsx` + `/api/wishlist`) — **DONE**
 
 ## User Pages
-- [x] Home (`/`, full-screen royal hero, floating search bar, DB stats strip, Budget Guide tiers, How It Works, Why Choose Us, Featured Venues carousel, city cards, Featured Vendors, Testimonials slider, FAQ accordion, Consultation CTA form) — **DONE**
-- [x] Get Free Quote (`/get-quote`, single quote form switched by `Settings.quoteFormMode`: built-in Enquiries form or `<GoogleFormEmbed />` with automatic fallback + benefits) — **DONE**
-- [x] Plan (`/plan/budget-calculator` coming-soon placeholder) — **DONE**
+- [x] Home (`/`, full-screen royal hero, floating search bar, DB stats strip, Budget Guide tiers, Budget Calculator teaser, How It Works, Why Choose Us, Featured Venues carousel, city cards, Featured Vendors, Testimonials slider, FAQ accordion, Consultation CTA form) — **DONE**
+- [x] Get Free Quote (`/get-quote`, single quote form switched by `Settings.quoteFormMode`: built-in Enquiries form or `<GoogleFormEmbed />` with automatic fallback + benefits, prefilled from venues/calculator) — **DONE**
+- [x] Plan (`/plan/budget-calculator`, interactive Wedding Budget Calculator with 4 tiers, sliders, city/venue multipliers, sorted itemised breakdown, localStorage persistence, print styles, and quote prefill) — **DONE**
 - [x] Venues (`/venues`, `/venues/hotel`, `/venues/royal-heritage` with `/venues/fort-heritage-resort` redirect: filters, sort, pagination) — **DONE**
 - [x] Venue detail + enquiry (`/venues/:slug` + `EnquiryForm` + `POST /api/enquiries`) — **DONE**
 - [x] Compare (`/compare` + `CompareContext`) — **DONE**
@@ -47,7 +47,7 @@
 - [x] Users (`/admin/users` + `UsersAdmin.jsx` + `/api/users/admin*`) — **DONE**
 - [x] Cities (`/admin/cities` + `CitiesAdmin.jsx` + `/api/cities/admin*`) — **DONE**
 - [x] Static Pages (`/admin/pages` + `StaticPagesAdmin.jsx` + `/api/pages/admin*`) — **DONE**
-- [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`, incl. `quoteFormMode`, Google Form URL/title, happy couples & Budget Guide tiers) — **DONE**
+- [x] Settings (`/admin/settings` + `SettingsAdmin.jsx` + `/api/settings/admin`, incl. `quoteFormMode`, Google Form URL/title, happy couples, Budget Guide tiers & `budgetCalculatorRates`) — **DONE**
 
 ## Tested
 - **Admin Auth & Routes** (`/api/auth/admin/login` + all `/admin` APIs) — **PASS**
@@ -65,3 +65,4 @@
 - **Palace Vows UI Redesign, Get Quote, Consultation Enquiries & Mobile View** (`npm run build`, `/`, `/get-quote`, `/venues/:slug`, `/api/settings/stats`, `/api/settings` budgetTiers, `POST /api/enquiries` kind=`consultation`, desktop `1280x720` & mobile `375x812` browser verification) — **PASS**
 - **Quote Form Mode Switch** (`npm run build`, `quoteFormMode` `builtin` vs `google` + empty-URL fallback on `/get-quote`, `/admin/settings`, `/contact`, `/join-network`, Footer) — **PASS**
 - **Navbar Dropdowns, Royal Heritage Rename, Plan Placeholder & Blog Removal** (`npm run build`, broad hover/tap dropdowns, `/plan/budget-calculator`, `/venues/royal-heritage` + `/venues/fort-heritage-resort` redirect, Blog removed from UI/routes/admin) — **PASS**
+- **Interactive Wedding Budget Calculator & Admin Rates** (`npm run build`, unit combinations & bad-input fallbacks, `/api/settings` & `PUT /api/settings/admin` validation, `/plan/budget-calculator`, `/get-quote` prefill, desktop & mobile `375x812` browser verification) — **PASS**

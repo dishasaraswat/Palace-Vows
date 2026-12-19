@@ -11,7 +11,7 @@ export default function FloatingActions() {
   const telHref = `tel:${String(s.phone || '+911410000000').replace(/\s+/g, '')}`;
 
   return (
-    <>
+    <div className="print:hidden">
       <a
         href={waHref}
         target="_blank"
@@ -37,6 +37,6 @@ export default function FloatingActions() {
           <Sparkles size={14} /> Get Quote
         </Link>
       </div>
-    </>
+    </div>
   );
 }

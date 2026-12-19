@@ -33,6 +33,7 @@ export default function GetQuote() {
   const initialVenue = params.get('venue') || '';
   const initialTier = params.get('tier') || '';
   const initialCity = params.get('city') || '';
+  const initialGuests = params.get('guests') || '';
   const initialBudget = params.get('budget') || (initialTier ? `${initialTier}` : '');
 
   const [form, setForm] = useState({
@@ -41,7 +42,7 @@ export default function GetQuote() {
     email: user?.email || '',
     city: initialCity,
     month: '',
-    guests: '',
+    guests: initialGuests,
     budget: initialBudget,
     message: initialVenue ? `Interested in getting a quote for ${initialVenue}.` : '',
   });
