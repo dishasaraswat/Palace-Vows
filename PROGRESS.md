@@ -9,6 +9,7 @@
 - [x] Bulk venue import script (`server/src/scripts/importVenues.js`, `npm run import:venues`) — **DONE** (dry-run verified: 85 venues, 441 images)
 - [x] Error handling (`notFound`, `errorHandler`, `validate`, `asyncHandler`) — **DONE**
 - [x] Health check (`GET /health`) — **DONE**
+- [x] Single-port production & ngrok support (`VITE_API_URL=/api`, Vite `/api`+`/uploads` proxy, `trust proxy`, `*.ngrok-free.app`/`*.ngrok.app` CORS, static `client/dist` + non-`/api`/non-`/uploads` SPA fallback) — **DONE**
 
 ## Auth Gate & Session
 - [x] Auth gate (login/signup first via `GuestOnly`, all app routes wrapped in `ProtectedRoute`) — **DONE**
@@ -67,3 +68,4 @@
 - **Navbar Dropdowns, Royal Heritage Rename, Plan Placeholder & Blog Removal** (`npm run build`, broad hover/tap dropdowns, `/plan/budget-calculator`, `/venues/royal-heritage` + `/venues/fort-heritage-resort` redirect, Blog removed from UI/routes/admin) — **PASS**
 - **Interactive Wedding Budget Calculator & Admin Rates** (`npm run build`, unit combinations & bad-input fallbacks, `/api/settings` & `PUT /api/settings/admin` validation, `/plan/budget-calculator`, `/get-quote` prefill, desktop & mobile `375x812` browser verification) — **PASS**
 - **Home Hero Fade Slider & Rajasthan-Only Palace Images** (`npm run build`, `npm run seed`, `/api/settings/hero-slides` auto/manual priority, `w_1920,q_auto,f_auto` Cloudinary URLs HTTP 200, preload/lazy-load, desktop & mobile `375x812` hero checks) — **PASS**
+- **Single-Port Production & ngrok Readiness** (`npm run build`, `NODE_ENV=production npm start` on `http://localhost:5000`: `/`, `/login`, `/venues`, refresh on `/venues/zostel-jaipur`, signup/login, `/admin/login`, `/api/upload`, `/health`, `/uploads` non-SPA fallback, ngrok CORS) — **PASS**

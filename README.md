@@ -11,3 +11,11 @@ Place venue image folders under `server/seed-images/<city-folder>/<Venue Name>/*
 - Optional flags: `--city=jaipur`, `--limit=N`, `--dry-run`
 - Also runnable via `npm run import:venues --prefix server` or `node server/src/scripts/importVenues.js`.
 Images upload to Cloudinary (or `server/uploads` if Cloudinary env vars are unset) with up to 5 concurrent uploads, 1 retry on failure, and `importedFiles[]` tracking so re-runs skip already uploaded files.
+
+## Share via ngrok (Single Port 5000)
+1. Build the client bundle (`VITE_API_URL=/api`): `npm run build`
+2. Start the single-port production server on port 5000:
+   - PowerShell: `$env:NODE_ENV='production'; npm start`
+   - Bash: `NODE_ENV=production npm start`
+3. Expose port 5000 with ngrok: `ngrok http 5000`
+`trust proxy` and CORS for `*.ngrok-free.app` / `*.ngrok.app` are enabled automatically.

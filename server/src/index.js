@@ -17,7 +17,33 @@ process.on('uncaughtException', (err) => {
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const ALLOWED_ORIGINS = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  try {
+    const { hostname, protocol } = new URL(origin);
+    if (protocol !== 'http:' && protocol !== 'https:') return false;
+    if (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname.endsWith('.ngrok-free.app') ||
+      hostname.endsWith('.ngrok.app') ||
+      hostname.endsWith('.ngrok-free.dev')
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+app.set('trust proxy', 1);
 
 connectDb();
 
@@ -29,7 +55,12 @@ app.use(
 );
 app.use(
   cors({
-    origin: CLIENT_URL,
+    origin(origin, cb) {
+      if (isAllowedOrigin(origin)) return cb(null, true);
+      const err = new Error('Not allowed by CORS');
+      err.statusCode = 403;
+      return cb(err);
+    },
     credentials: true,
   })
 );
@@ -71,7 +102,7 @@ if (process.env.NODE_ENV === 'production') {
   const clientDist = path.join(__dirname, '../../client/dist');
   app.use(express.static(clientDist));
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }
