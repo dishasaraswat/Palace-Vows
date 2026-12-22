@@ -26,12 +26,14 @@ const listAdmin = asyncHandler(async (req, res) => {
   const { page, limit, skip } = paginate(req.query);
   const filter = {};
   if (req.query.kind) filter.kind = req.query.kind;
+  if (req.query.source) filter.source = req.query.source;
   if (req.query.status) filter.status = req.query.status;
   if (req.query.q) {
     filter.$or = [
       { name: new RegExp(req.query.q, 'i') },
       { email: new RegExp(req.query.q, 'i') },
       { targetName: new RegExp(req.query.q, 'i') },
+      { source: new RegExp(req.query.q, 'i') },
     ];
   }
   const [items, total] = await Promise.all([

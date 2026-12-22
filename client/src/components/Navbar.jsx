@@ -1,7 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Heart, LogOut, Menu, UserRound, X } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import {
+  Building2,
+  Calculator,
+  Camera,
+  ChevronDown,
+  Compass,
+  Gift,
+  GitCompare,
+  Heart,
+  HeartHandshake,
+  Menu,
+  Pencil,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { getInitials, useCustomer } from '../context/CustomerContext';
 import { useWishlist } from '../context/WishlistContext';
 
 const HERO_ROUTES = new Set(['/', '/about', '/about-us']);
@@ -10,20 +24,23 @@ const DROPDOWN_GROUPS = [
   {
     key: 'venue',
     label: 'Wedding Venue',
-    match: (p) => p.startsWith('/venues') || p === '/compare',
+    match: (p) => p.startsWith('/venues') || p === '/compare' || p === '/find-my-palace',
     items: [
       {
-        to: '/venues/hotel',
-        title: 'Hotels',
-        desc: 'Grand city hotels for large wedding functions',
+        to: '/venues',
+        icon: Building2,
+        title: 'Browse All Venues',
+        desc: 'Explore hotels, forts & heritage palaces across Rajasthan',
       },
       {
-        to: '/venues/royal-heritage',
-        title: 'Royal Heritage',
-        desc: 'Palaces, forts and heritage resorts with a royal setting',
+        to: '/find-my-palace',
+        icon: Compass,
+        title: 'Find My Palace',
+        desc: '4-step quick finder for your 3 best venue matches',
       },
       {
         to: '/compare',
+        icon: GitCompare,
         title: 'Compare Shortlist',
         desc: 'Save favourites and compare up to 3 side by side',
       },
@@ -32,35 +49,34 @@ const DROPDOWN_GROUPS = [
   {
     key: 'vendor',
     label: 'Vendor',
-    match: (p) => p.startsWith('/vendors') || p === '/join-network',
+    match: (p) =>
+      p.startsWith('/vendors') ||
+      p === '/join-network' ||
+      p.startsWith('/plan') ||
+      p === '/get-quote',
     items: [
-      {
-        to: '/vendors/photographer',
-        title: 'Photographer',
-        desc: 'Wedding photographers and filmmakers across Rajasthan',
-      },
-      {
-        to: '/vendors/wedding-favor',
-        title: 'Wedding Favor',
-        desc: 'Return gifts and hampers your guests will remember',
-      },
       {
         to: '/join-network',
+        icon: HeartHandshake,
         title: 'Join the Network',
-        desc: 'List your business and get wedding enquiries',
+        desc: 'List your photography or wedding favour studio',
       },
-    ],
-  },
-  {
-    key: 'plan',
-    label: 'Plan',
-    match: (p) => p.startsWith('/plan'),
-    items: [
       {
         to: '/plan/budget-calculator',
+        icon: Calculator,
         title: 'Budget Calculator',
-        desc: 'Estimate your wedding cost in minutes',
+        desc: 'Estimate your Rajasthan wedding cost in minutes',
       },
+      {
+        to: '/get-quote',
+        icon: Sparkles,
+        title: 'Get Free Quote',
+        desc: 'Request custom palace pricing within 24 hours',
+      },
+    ],
+    footerLinks: [
+      { to: '/vendors/photographer', icon: Camera, label: 'Photographers' },
+      { to: '/vendors/wedding-favor', icon: Gift, label: 'Wedding Favors' },
     ],
   },
 ];
@@ -84,11 +100,7 @@ function Drop({ group, active, pathname }) {
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className="group relative"
-      onMouseLeave={() => setTapOpen(false)}
-    >
+    <div ref={ref} className="group relative" onMouseLeave={() => setTapOpen(false)}>
       <button
         type="button"
         aria-expanded={tapOpen}
@@ -111,18 +123,43 @@ function Drop({ group, active, pathname }) {
             : 'invisible translate-y-2 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100'
         }`}
       >
-        <div className="min-w-[330px] rounded-2xl border border-gold/20 bg-white p-2.5 shadow-xl">
-          {group.items.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={() => setTapOpen(false)}
-              className="block rounded-xl px-3.5 py-2.5 transition hover:bg-blush"
-            >
-              <span className="block text-sm font-semibold text-maroon">{item.title}</span>
-              <span className="mt-0.5 block text-xs leading-snug text-wine/65">{item.desc}</span>
-            </Link>
-          ))}
+        <div className="min-w-[340px] rounded-2xl border border-gold/20 bg-white p-2.5 shadow-xl">
+          {group.items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setTapOpen(false)}
+                className="flex items-start gap-3 rounded-xl px-3.5 py-2.5 transition hover:bg-blush"
+              >
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blush text-maroon">
+                  <Icon size={16} />
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-maroon">{item.title}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-wine/65">{item.desc}</span>
+                </span>
+              </Link>
+            );
+          })}
+          {group.footerLinks && (
+            <div className="mt-1.5 flex items-center gap-3 border-t border-blush px-3.5 pt-2.5 text-xs font-medium text-maroon">
+              {group.footerLinks.map((fl) => {
+                const FIcon = fl.icon;
+                return (
+                  <Link
+                    key={fl.to}
+                    to={fl.to}
+                    onClick={() => setTapOpen(false)}
+                    className="inline-flex items-center gap-1 rounded-full bg-blush/80 px-2.5 py-1 transition hover:bg-gold/30"
+                  >
+                    <FIcon size={12} /> {fl.label}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -130,9 +167,8 @@ function Drop({ group, active, pathname }) {
 }
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { profile, openJourney, openProfileEdit } = useCustomer();
   const { count } = useWishlist();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState('venue');
@@ -153,11 +189,6 @@ export default function Navbar() {
     setOpen(false);
   }, [pathname]);
 
-  const onLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   const solid = !hasHero || scrolled || open;
   const positionClass = hasHero ? 'fixed left-0 right-0 top-0' : 'sticky top-0';
   const bgClass = solid
@@ -170,7 +201,7 @@ export default function Navbar() {
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
-    `block rounded-xl px-3 py-2 transition ${
+    `flex items-start gap-2.5 rounded-xl px-3 py-2 transition ${
       isActive ? 'bg-maroon text-gold' : 'text-cream hover:bg-maroon/60'
     }`;
 
@@ -187,7 +218,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:gap-7 md:flex">
+        <nav className="hidden items-center gap-6 md:flex lg:gap-7">
           {DROPDOWN_GROUPS.map((group) => (
             <Drop key={group.key} group={group} active={group.match(pathname)} pathname={pathname} />
           ))}
@@ -203,12 +234,6 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <Link
-            to="/get-quote"
-            className="hidden whitespace-nowrap items-center rounded-full bg-gold px-4 py-2 text-xs font-semibold text-wine shadow-sm transition hover:bg-cream sm:inline-flex"
-          >
-            Get Free Quote
-          </Link>
-          <Link
             to="/wishlist"
             className="relative rounded-full p-2 text-cream transition hover:bg-maroon/70 hover:text-gold"
             aria-label="Wishlist"
@@ -220,33 +245,30 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          {user ? (
-            <div className="flex items-center gap-1">
-              <Link
-                to="/account"
-                className="rounded-full p-2 text-cream transition hover:bg-maroon/70 hover:text-gold"
-                aria-label="Account"
-              >
-                <UserRound size={20} />
-              </Link>
-              <button
-                type="button"
-                onClick={onLogout}
-                className="rounded-full p-2 text-cream transition hover:bg-maroon/70 hover:text-gold"
-                aria-label="Logout"
-              >
-                <LogOut size={20} />
-              </button>
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              className="rounded-full p-2 text-cream transition hover:bg-maroon/70 hover:text-gold"
-              aria-label="Login"
+
+          {profile ? (
+            <button
+              type="button"
+              onClick={openProfileEdit}
+              aria-label="Edit my profile"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/50 bg-maroon/80 py-1 pl-1 pr-2 text-xs font-medium text-cream shadow-sm transition hover:border-gold hover:bg-maroon sm:gap-2 sm:pr-3"
             >
-              <UserRound size={20} />
-            </Link>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-wine">
+                {getInitials(profile.name)}
+              </span>
+              <span className="hidden max-w-[110px] truncate sm:inline">{profile.name}</span>
+              <Pencil size={12} className="shrink-0 text-gold" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openJourney()}
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-gold px-4 py-2 text-xs font-semibold text-wine shadow-sm transition hover:bg-cream sm:inline-flex"
+            >
+              <Sparkles size={14} /> Start my Wedding Journey
+            </button>
           )}
+
           <button
             type="button"
             className="rounded-full p-2 text-cream transition hover:bg-maroon/70 hover:text-gold md:hidden"
@@ -278,12 +300,32 @@ export default function Navbar() {
                 </button>
                 {isOpen && (
                   <div className="space-y-1 px-2 pb-2">
-                    {group.items.map((item) => (
-                      <NavLink key={item.to} to={item.to} className={mobileLinkClass}>
-                        <span className="block text-sm font-medium">{item.title}</span>
-                        <span className="block text-[11px] text-cream/70">{item.desc}</span>
-                      </NavLink>
-                    ))}
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <NavLink key={item.to} to={item.to} className={mobileLinkClass}>
+                          <Icon size={16} className="mt-0.5 shrink-0 text-gold" />
+                          <span>
+                            <span className="block text-sm font-medium">{item.title}</span>
+                            <span className="block text-[11px] text-cream/70">{item.desc}</span>
+                          </span>
+                        </NavLink>
+                      );
+                    })}
+                    {group.footerLinks && (
+                      <div className="flex flex-wrap gap-2 px-3 pt-1.5">
+                        {group.footerLinks.map((fl) => (
+                          <Link
+                            key={fl.to}
+                            to={fl.to}
+                            onClick={() => setOpen(false)}
+                            className="rounded-full border border-gold/40 px-3 py-1 text-xs text-gold hover:bg-maroon"
+                          >
+                            {fl.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -297,12 +339,38 @@ export default function Navbar() {
             <NavLink to="/contact" className={mobileLinkClass}>
               <span className="text-sm font-medium">Contact Us</span>
             </NavLink>
-            <NavLink
-              to="/get-quote"
-              className="mt-2 block rounded-full bg-gold px-4 py-2.5 text-center text-xs font-semibold text-wine"
+
+            {profile && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openProfileEdit();
+                }}
+                className="mt-1 flex w-full items-center justify-between rounded-xl border border-gold/30 bg-maroon/40 px-3 py-2 text-left text-xs text-cream"
+              >
+                <span className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-wine">
+                    {getInitials(profile.name)}
+                  </span>
+                  <span>{profile.name}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-gold">
+                  <Pencil size={12} /> Edit Profile
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openJourney();
+              }}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-gold px-4 py-2.5 text-center text-xs font-semibold text-wine"
             >
-              Get Free Quote
-            </NavLink>
+              <Sparkles size={14} /> Start my Wedding Journey
+            </button>
           </div>
         </div>
       )}

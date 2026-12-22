@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { CheckCircle2, Clock, Mail, MessageCircle, Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../api/axios';
 import GoogleFormEmbed, { isValidGoogleFormUrl } from '../components/GoogleFormEmbed';
-import { useAuth } from '../context/AuthContext';
+import { useCustomer } from '../context/CustomerContext';
 import { useSettings } from '../context/SettingsContext';
 
 const BENEFITS = [
@@ -23,7 +23,7 @@ const BUDGET_OPTIONS = [
 ];
 
 export default function GetQuote() {
-  const { user } = useAuth();
+  const { profile, saveProfile } = useCustomer();
   const s = useSettings() || {};
   const [params] = useSearchParams();
   const [cities, setCities] = useState([]);
@@ -37,9 +37,9 @@ export default function GetQuote() {
   const initialBudget = params.get('budget') || (initialTier ? `${initialTier}` : '');
 
   const [form, setForm] = useState({
-    name: user?.name || '',
-    phone: user?.phone || '',
-    email: user?.email || '',
+    name: profile?.name || '',
+    phone: profile?.phone || '',
+    email: profile?.email || '',
     city: initialCity,
     month: '',
     guests: initialGuests,
@@ -78,6 +78,7 @@ export default function GetQuote() {
         message: form.message.trim(),
       });
       toast.success('Quote request received! Our Jaipur desk will reply within 24 hours.');
+      saveProfile({ name: form.name, phone: form.phone, email: form.email });
       setSubmitted(true);
       setForm((prev) => ({ ...prev, month: '', guests: '', message: '' }));
     } catch (err) {

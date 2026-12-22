@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
-import { Heart, Sparkles, X } from 'lucide-react';
+import { GitCompare, Heart, Sparkles, X } from 'lucide-react';
 import api from '../api/axios';
 import Spinner from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
@@ -9,11 +9,13 @@ import LazyImage from '../components/LazyImage';
 import VenueCard from '../components/VenueCard';
 import EnquiryForm from '../components/EnquiryForm';
 import { useWishlist } from '../context/WishlistContext';
+import { useCompare } from '../context/CompareContext';
 import { mediaUrl, onImgError } from '../api/axios';
 
 export default function VenueDetail() {
   const { slug } = useParams();
   const { hasVenue, toggleVenue } = useWishlist();
+  const { has: hasCompare, toggle: toggleCompare } = useCompare();
   const [payload, setPayload] = useState(null);
   const [error, setError] = useState('');
   const [light, setLight] = useState(null);
@@ -50,7 +52,10 @@ export default function VenueDetail() {
           >
             <Sparkles size={16} /> Get Quote
           </Link>
-          <button className="btn-outline" onClick={() => toggleVenue(venue._id)}>
+          <button type="button" className="btn-outline" onClick={() => toggleCompare(venue._id)}>
+            <GitCompare size={16} /> {hasCompare(venue._id) ? 'In Compare' : 'Compare'}
+          </button>
+          <button type="button" className="btn-outline" onClick={() => toggleVenue(venue._id)}>
             <Heart className={hasVenue(venue._id) ? 'fill-maroon' : ''} size={16} /> Wishlist
           </button>
         </div>

@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
+import { useCustomer } from '../context/CustomerContext';
 import { useSettings } from '../context/SettingsContext';
 
 export default function Footer() {
   const s = useSettings() || {};
+  const { openJourney } = useCustomer();
+
   return (
     <footer className="mt-16 border-t border-blush bg-wine pb-28 text-cream md:pb-0 print:hidden">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
@@ -12,38 +16,51 @@ export default function Footer() {
           <p className="mt-4 text-sm text-cream/80">
             Rajasthan-only wedding venues and vendors, chosen for courtyards, colour, and calm planning.
           </p>
+          <button
+            type="button"
+            onClick={() => openJourney()}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-semibold text-wine transition hover:bg-cream"
+          >
+            <Sparkles size={13} /> Start my Wedding Journey
+          </button>
         </div>
         <div>
-          <p className="mb-3 font-playfair text-lg">Explore</p>
+          <p className="mb-3 font-playfair text-lg">Wedding Venues</p>
           <div className="space-y-2 text-sm text-cream/80">
             <Link className="block hover:text-gold" to="/venues">
-              All venues
+              Browse All Venues
             </Link>
-            <Link className="block hover:text-gold" to="/venues/hotel">
-              Hotels
+            <Link className="block hover:text-gold" to="/find-my-palace">
+              Find My Palace
             </Link>
-            <Link className="block hover:text-gold" to="/venues/royal-heritage">
-              Royal Heritage
+            <Link className="block hover:text-gold" to="/compare">
+              Compare Shortlist
             </Link>
             <Link className="block hover:text-gold" to="/vendors/photographer">
               Photographers
             </Link>
+            <Link className="block hover:text-gold" to="/vendors/wedding-favor">
+              Wedding Favors
+            </Link>
           </div>
         </div>
         <div>
-          <p className="mb-3 font-playfair text-lg">House</p>
+          <p className="mb-3 font-playfair text-lg">Vendors &amp; House</p>
           <div className="space-y-2 text-sm text-cream/80">
-            <Link className="block hover:text-gold" to="/about-us">
-              About Us
+            <Link className="block hover:text-gold" to="/join-network">
+              Join the Network
             </Link>
             <Link className="block hover:text-gold" to="/plan/budget-calculator">
               Budget Calculator
             </Link>
-            <Link className="block hover:text-gold" to="/contact">
-              Contact Us
-            </Link>
             <Link className="block font-medium text-gold hover:underline" to="/get-quote">
               Get Free Quote
+            </Link>
+            <Link className="block hover:text-gold" to="/about-us">
+              About Us
+            </Link>
+            <Link className="block hover:text-gold" to="/contact">
+              Contact Us
             </Link>
             <Link className="block hover:text-gold" to="/privacy">
               Privacy

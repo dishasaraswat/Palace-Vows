@@ -6,7 +6,7 @@ const { paginate, paged } = require('../utils/paginate');
 const { uploadBuffer } = require('../utils/upload');
 
 const create = asyncHandler(async (req, res) => {
-  const data = { ...req.body, user: req.user._id, status: 'pending' };
+  const data = { ...req.body, user: req.user?._id, status: 'pending' };
   if (req.file) data.image = await uploadBuffer(req.file);
   const app = await VendorApplication.create(data);
   res.status(201).json(app);

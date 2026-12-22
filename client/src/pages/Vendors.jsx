@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import VendorCard from '../components/VendorCard';
 import Pagination from '../components/Pagination';
@@ -32,7 +33,31 @@ export default function Vendors({ category }) {
         <title>{title} · Palace Vows</title>
       </Helmet>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-playfair text-4xl text-maroon">{title}</h1>
+        <div>
+          <h1 className="font-playfair text-4xl text-maroon">{title}</h1>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              to="/vendors/photographer"
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                category === 'photographer'
+                  ? 'bg-maroon text-cream'
+                  : 'border border-gold/50 bg-white text-wine hover:bg-blush'
+              }`}
+            >
+              Photographers
+            </Link>
+            <Link
+              to="/vendors/wedding-favor"
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                category === 'wedding-favor'
+                  ? 'bg-maroon text-cream'
+                  : 'border border-gold/50 bg-white text-wine hover:bg-blush'
+              }`}
+            >
+              Wedding Favors
+            </Link>
+          </div>
+        </div>
         <select
           className="max-w-xs"
           value={city}

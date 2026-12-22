@@ -4,6 +4,7 @@ const enquirySchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     kind: { type: String, enum: ['venue', 'vendor', 'consultation'], required: true },
+    source: { type: String, default: '' },
     targetId: { type: mongoose.Schema.Types.ObjectId },
     targetName: { type: String, default: '' },
     name: { type: String, required: true },

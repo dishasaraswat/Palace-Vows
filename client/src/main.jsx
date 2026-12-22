@@ -6,6 +6,7 @@ import { Toaster } from 'react-hot-toast';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { CustomerProvider } from './context/CustomerContext.jsx';
 import { WishlistProvider } from './context/WishlistContext.jsx';
 import { CompareProvider } from './context/CompareContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
@@ -17,14 +18,16 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <HelmetProvider>
         <BrowserRouter>
           <AuthProvider>
-            <SettingsProvider>
-              <WishlistProvider>
-                <CompareProvider>
-                  <App />
-                  <Toaster position="top-center" />
-                </CompareProvider>
-              </WishlistProvider>
-            </SettingsProvider>
+            <CustomerProvider>
+              <SettingsProvider>
+                <WishlistProvider>
+                  <CompareProvider>
+                    <App />
+                    <Toaster position="top-center" />
+                  </CompareProvider>
+                </WishlistProvider>
+              </SettingsProvider>
+            </CustomerProvider>
           </AuthProvider>
         </BrowserRouter>
       </HelmetProvider>

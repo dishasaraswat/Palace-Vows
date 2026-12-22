@@ -157,7 +157,14 @@ export default function EnquiriesAdmin() {
                     <p className="text-xs text-wine/70">{item.email}</p>
                     <p className="text-xs text-wine/60">{item.phone}</p>
                   </td>
-                  <td className="py-3 pr-3 capitalize">{item.kind}</td>
+                  <td className="py-3 pr-3 capitalize">
+                    <div>{item.kind}</div>
+                    {item.source && (
+                      <span className="mt-1 inline-block rounded-full bg-gold/25 px-2 py-0.5 text-[10px] font-medium lowercase text-wine">
+                        {item.source}
+                      </span>
+                    )}
+                  </td>
                   <td className="py-3 pr-3">{item.targetName || '—'}</td>
                   <td className="py-3 pr-3 text-xs text-wine/80">
                     <div>
@@ -216,6 +223,7 @@ export default function EnquiriesAdmin() {
                 <h2 className="font-playfair text-2xl text-maroon">{selected.name}</h2>
                 <p className="text-xs capitalize text-wine/70">
                   {selected.kind} enquiry · {selected.targetName || '—'}
+                  {selected.source ? ` · source: ${selected.source}` : ''}
                 </p>
               </div>
               <button

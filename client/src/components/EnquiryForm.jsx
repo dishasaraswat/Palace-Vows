@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useCustomer } from '../context/CustomerContext';
 
 export default function EnquiryForm({ kind, targetId, targetName }) {
-  const { user } = useAuth();
+  const { profile } = useCustomer();
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
-    phone: user?.phone || '',
+    name: profile?.name || '',
+    email: profile?.email || '',
+    phone: profile?.phone || '',
     eventDate: '',
     guests: '',
     message: '',

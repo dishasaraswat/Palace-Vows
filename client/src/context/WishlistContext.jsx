@@ -1,61 +1,96 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import api from '../api/axios';
-import { useAuth } from './AuthContext';
 
+const VENUE_KEY = 'pv_wishlist_venues';
+const VENDOR_KEY = 'pv_wishlist_vendors';
 const WishlistContext = createContext(null);
 
-export function WishlistProvider({ children }) {
-  const { user } = useAuth();
-  const [venues, setVenues] = useState([]);
-  const [vendors, setVendors] = useState([]);
+function readIds(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string' && x) : [];
+  } catch {
+    return [];
+  }
+}
 
-  const load = async () => {
-    if (!user) {
-      setVenues([]);
-      setVendors([]);
-      return;
-    }
-    try {
-      const { data } = await api.get('/wishlist');
-      setVenues(data.venues || []);
-      setVendors(data.vendors || []);
-    } catch {
-      /* ignore */
-    }
-  };
+function writeIds(key, list) {
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch {
+    /* ignore storage quota / privacy errors */
+  }
+}
+
+export function WishlistProvider({ children }) {
+  const [venueIds, setVenueIds] = useState(() => readIds(VENUE_KEY));
+  const [vendorIds, setVendorIds] = useState(() => readIds(VENDOR_KEY));
 
   useEffect(() => {
-    load();
-  }, [user?.id]);
+    writeIds(VENUE_KEY, venueIds);
+  }, [venueIds]);
 
-  const hasVenue = (id) => venues.some((v) => (v._id || v) === id);
-  const hasVendor = (id) => vendors.some((v) => (v._id || v) === id);
-  const count = venues.length + vendors.length;
+  useEffect(() => {
+    writeIds(VENDOR_KEY, vendorIds);
+  }, [vendorIds]);
 
-  const toggleVenue = async (id) => {
-    try {
-      const { data } = await api.post('/wishlist/venue', { venueId: id });
-      setVenues(data.venues || []);
-      setVendors(data.vendors || []);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not update wishlist');
+  const hasVenue = useCallback((id) => venueIds.includes(id), [venueIds]);
+  const hasVendor = useCallback((id) => vendorIds.includes(id), [vendorIds]);
+  const count = venueIds.length + vendorIds.length;
+
+  const toggleVenue = useCallback((id) => {
+    if (!id) return;
+    setVenueIds((prev) => {
+      if (prev.includes(id)) {
+        toast.success('Removed from wishlist');
+        return prev.filter((x) => x !== id);
+      }
+      toast.success('Saved to wishlist');
+      return [...prev, id];
+    });
+  }, []);
+
+  const toggleVendor = useCallback((id) => {
+    if (!id) return;
+    setVendorIds((prev) => {
+      if (prev.includes(id)) {
+        toast.success('Removed from wishlist');
+        return prev.filter((x) => x !== id);
+      }
+      toast.success('Saved to wishlist');
+      return [...prev, id];
+    });
+  }, []);
+
+  const pruneMissing = useCallback((kind, validIds) => {
+    const valid = new Set(validIds);
+    if (kind === 'venue') {
+      setVenueIds((prev) => {
+        const next = prev.filter((id) => valid.has(id));
+        return next.length === prev.length ? prev : next;
+      });
+    } else if (kind === 'vendor') {
+      setVendorIds((prev) => {
+        const next = prev.filter((id) => valid.has(id));
+        return next.length === prev.length ? prev : next;
+      });
     }
-  };
-
-  const toggleVendor = async (id) => {
-    try {
-      const { data } = await api.post('/wishlist/vendor', { vendorId: id });
-      setVenues(data.venues || []);
-      setVendors(data.vendors || []);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not update wishlist');
-    }
-  };
+  }, []);
 
   const value = useMemo(
-    () => ({ venues, vendors, count, hasVenue, hasVendor, toggleVenue, toggleVendor, reload: load }),
-    [venues, vendors]
+    () => ({
+      venueIds,
+      vendorIds,
+      count,
+      hasVenue,
+      hasVendor,
+      toggleVenue,
+      toggleVendor,
+      pruneMissing,
+    }),
+    [venueIds, vendorIds, count, hasVenue, hasVendor, toggleVenue, toggleVendor, pruneMissing]
   );
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;

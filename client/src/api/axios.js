@@ -18,8 +18,8 @@ api.interceptors.response.use(
       localStorage.removeItem('ce_user');
       window.dispatchEvent(new Event('ce-logout'));
       const path = window.location.pathname;
-      if (!path.startsWith('/login') && !path.startsWith('/admin/login') && !path.startsWith('/signup')) {
-        window.location.href = path.startsWith('/admin') ? '/admin/login' : '/login';
+      if (path.startsWith('/admin') && !path.startsWith('/admin/login')) {
+        window.location.href = '/admin/login';
       }
     }
     return Promise.reject(err);

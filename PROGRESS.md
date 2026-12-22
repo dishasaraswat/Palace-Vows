@@ -12,29 +12,30 @@
 - [x] Single-port production & tunnel support (`VITE_API_URL=/api`, Vite `/api`+`/uploads` proxy, `trust proxy`, `*.lhr.life`/`*.trycloudflare.com`/`*.ngrok-free.app`/`*.ngrok.app`/`*.loca.lt` + dynamic same-origin CORS on `/api`, permissive CORS on `client/dist` & `/uploads` static files) — **DONE**
 
 ## Auth Gate & Session
-- [x] Auth gate (login/signup first via `GuestOnly`, all app routes wrapped in `ProtectedRoute`) — **DONE**
-- [x] Session persistence (`AuthContext` + `GET /api/auth/me`) — **DONE**
+- [x] Public site open without customer login (auth gate removed from public routes & public APIs; `/admin/login` + `<ProtectedRoute admin>` preserved for Admin) — **DONE**
+- [x] Customer profile (`CustomerContext` + `pv_customer_profile` localStorage, navbar initials chip with edit modal) — **DONE**
 
 ## Shared UI & Context
-- [x] Navbar (`client/src/components/Navbar.jsx`, broad hover/tap dropdowns with descriptions, Plan dropdown & "Get Free Quote" CTA) — **DONE**
-- [x] Footer (`client/src/components/Footer.jsx`) — **DONE**
-- [x] Floating WhatsApp button & mobile sticky bottom bar (`client/src/components/FloatingActions.jsx`) — **DONE**
+- [x] Navbar (`client/src/components/Navbar.jsx`, scroll state, `Wedding Venue` + `Vendor` icon/description menus, no `Plan` menu, `Start my Wedding Journey` gold CTA & `My Profile` chip) — **DONE**
+- [x] Footer (`client/src/components/Footer.jsx`, updated links & `Start my Wedding Journey` CTA) — **DONE**
+- [x] Wedding Journey modal (`client/src/components/WeddingJourneyModal.jsx`, saves `Enquiry` with `source: 'wedding-journey'` & localStorage customer profile) — **DONE**
+- [x] Floating WhatsApp button, floating Compare Shortlist bar & mobile sticky bottom bar (`client/src/components/FloatingActions.jsx`) — **DONE**
 - [x] Scroll reveal & skeleton loaders (`client/src/components/Reveal.jsx`, `client/src/components/SkeletonCard.jsx`) — **DONE**
 - [x] Google Form embed (`client/src/components/GoogleFormEmbed.jsx` + `Settings.googleFormUrl`/`googleFormTitle`) — **DONE**
-- [x] Wishlist context (`client/src/context/WishlistContext.jsx` + `/api/wishlist`) — **DONE**
+- [x] Wishlist & Compare contexts (`WishlistContext.jsx` + `CompareContext.jsx`, localStorage-backed with `try/catch`, no login required) — **DONE**
 
 ## User Pages
-- [x] Home (`/`, full-screen hero fade slider with DB/admin-override slides, floating search bar, DB stats strip, Budget Guide tiers, Budget Calculator teaser, How It Works, Why Choose Us, Featured Venues carousel, city cards, Featured Vendors, Testimonials slider, FAQ accordion, Consultation CTA form) — **DONE**
-- [x] Get Free Quote (`/get-quote`, single quote form switched by `Settings.quoteFormMode`: built-in Enquiries form or `<GoogleFormEmbed />` with automatic fallback + benefits, prefilled from venues/calculator) — **DONE**
-- [x] Plan (`/plan/budget-calculator`, interactive Wedding Budget Calculator with 4 tiers, sliders, city/venue multipliers, sorted itemised breakdown, localStorage persistence, print styles, and quote prefill) — **DONE**
+- [x] Home (`/`, full-screen hero fade slider, `Start my Wedding Journey` CTA, floating search bar, DB stats strip, Budget Guide tiers, Budget Calculator teaser, How It Works, Why Choose Us, Featured Venues carousel, city cards, Featured Vendors, Testimonials slider, FAQ accordion, Consultation CTA form) — **DONE**
+- [x] Find My Palace (`/find-my-palace`, 4-step quick finder returning top 3 matching venues from DB with `Get Quote` buttons) — **DONE**
+- [x] Get Free Quote (`/get-quote`, single quote form switched by `Settings.quoteFormMode`: built-in Enquiries form or `<GoogleFormEmbed />` with automatic fallback + benefits, prefilled from venues/calculator/profile) — **DONE**
+- [x] Budget Calculator (`/plan/budget-calculator`, interactive Wedding Budget Calculator with 4 tiers, sliders, city/venue multipliers, sorted itemised breakdown, localStorage persistence, print styles, and quote prefill) — **DONE**
 - [x] Venues (`/venues`, `/venues/hotel`, `/venues/royal-heritage` with `/venues/fort-heritage-resort` redirect: filters, sort, pagination) — **DONE**
-- [x] Venue detail + enquiry (`/venues/:slug` + `EnquiryForm` + `POST /api/enquiries`) — **DONE**
-- [x] Compare (`/compare` + `CompareContext`) — **DONE**
-- [x] Vendors (`/vendors/photographer`, `/vendors/wedding-favor`, `/vendors/:slug`) — **DONE**
-- [x] Join network (`/join-network` + `POST /api/applications`) — **DONE**
+- [x] Venue detail + enquiry (`/venues/:slug` + `EnquiryForm` + `POST /api/enquiries` + Compare & Wishlist toggles) — **DONE**
+- [x] Compare (`/compare` + `CompareContext`, `/venues?ids=...` loading, side-by-side comparison table, 0/1/deleted-venue handling) — **DONE**
+- [x] Vendors (`/vendors`, `/vendors/photographer`, `/vendors/wedding-favor`, `/vendors/:slug` with category tabs) — **DONE**
+- [x] Join network (`/join-network` + `POST /api/applications`, works without login) — **DONE**
 - [x] Contact (`/contact` + `POST /api/contact`) — **DONE**
-- [x] Wishlist (`/wishlist`) — **DONE**
-- [x] Account (`/account`) — **DONE**
+- [x] Wishlist (`/wishlist`, localStorage-backed via `/venues?ids=...` & `/vendors?ids=...`) — **DONE**
 - [x] About Us / Privacy / Terms / 404 (`/about-us`, `/about`, `/privacy`, `/terms`, `*`) — **DONE**
 
 ## Admin (`/admin`, admin-only)
@@ -69,3 +70,4 @@
 - **Interactive Wedding Budget Calculator & Admin Rates** (`npm run build`, unit combinations & bad-input fallbacks, `/api/settings` & `PUT /api/settings/admin` validation, `/plan/budget-calculator`, `/get-quote` prefill, desktop & mobile `375x812` browser verification) — **PASS**
 - **Home Hero Fade Slider & Rajasthan-Only Palace Images** (`npm run build`, `npm run seed`, `/api/settings/hero-slides` auto/manual priority, `w_1920,q_auto,f_auto` Cloudinary URLs HTTP 200, preload/lazy-load, desktop & mobile `375x812` hero checks) — **PASS**
 - **Single-Port Production & Public Tunnel Readiness** (`npm run build`, `NODE_ENV=production npm start` on `http://localhost:5000`: `/`, `/assets/*.js`, `/assets/*.css`, `/api/health`, `/health` with `Origin: https://test.app.lhr.life` & `Host: test.app.lhr.life`, plus `*.trycloudflare.com`, `*.loca.lt`, `*.ngrok-free.app`, `*.ngrok.app`, dynamic `X-Forwarded-Host` same-origin, and cross-origin API blocking) — **PASS**
+- **No-Login Public Site, Wedding Journey, Customer Profile, Find My Palace, Compare Fix & Mobile Navbar** (`npm run build`, public APIs without token, `POST /enquiries` `source=wedding-journey` in admin Enquiries, localStorage `Wishlist` & `Compare` table with `/venues?ids=...`, `/find-my-palace` 4-step top-3 matches, `/admin/login`, desktop `1280x800` & mobile `375x812` browser verification) — **PASS**

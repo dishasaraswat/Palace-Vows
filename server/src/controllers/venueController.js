@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Venue = require('../models/Venue');
 const asyncHandler = require('../utils/asyncHandler');
 const { uniqueSlug } = require('../utils/slugify');
@@ -11,6 +12,16 @@ function publicFilter() {
 const listPublic = asyncHandler(async (req, res) => {
   const { page, limit, skip } = paginate(req.query);
   const filter = publicFilter();
+  if (req.query.ids) {
+    const validIds = String(req.query.ids)
+      .split(',')
+      .map((s) => s.trim())
+      .filter((id) => mongoose.Types.ObjectId.isValid(id));
+    if (validIds.length === 0) {
+      return res.json(paged([], 0, page, limit));
+    }
+    filter._id = { $in: validIds };
+  }
   if (req.query.city) filter.city = req.query.city;
   if (req.query.type) filter.type = req.query.type;
   if (req.query.q) filter.name = new RegExp(req.query.q, 'i');

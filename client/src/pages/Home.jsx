@@ -31,7 +31,7 @@ import Reveal from '../components/Reveal';
 import HeroSlider, { optimizeCloudinaryUrl } from '../components/HeroSlider';
 import { HomeSkeleton } from '../components/SkeletonCard';
 import { useSettings } from '../context/SettingsContext';
-import { useAuth } from '../context/AuthContext';
+import { useCustomer } from '../context/CustomerContext';
 
 const DEFAULT_HERO_IMG =
   'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1920,q_auto,f_auto/v1797315517/colors-events/hotqyg0vbbuaycbxhk2e.webp';
@@ -188,7 +188,7 @@ const FAQS = [
 export default function Home() {
   const navigate = useNavigate();
   const s = useSettings() || {};
-  const { user } = useAuth();
+  const { profile, openJourney } = useCustomer();
   const carouselRef = useRef(null);
 
   const [cities, setCities] = useState([]);
@@ -206,8 +206,8 @@ export default function Home() {
     month: '',
     guests: '',
     budget: '',
-    name: user?.name || '',
-    phone: user?.phone || '',
+    name: profile?.name || '',
+    phone: profile?.phone || '',
   });
   const [consultBusy, setConsultBusy] = useState(false);
   const [consultDone, setConsultDone] = useState(false);
@@ -295,7 +295,7 @@ export default function Home() {
         targetName: 'Home Consultation Form',
         name: consult.name.trim(),
         phone: consult.phone.trim(),
-        email: user?.email || '',
+        email: profile?.email || '',
         month: consult.month.trim(),
         guests: consult.guests ? Number(consult.guests) : undefined,
         budget: consult.budget.trim(),
@@ -345,12 +345,13 @@ export default function Home() {
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4">
-          <Link
-            to="/get-quote"
+          <button
+            type="button"
+            onClick={() => openJourney()}
             className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-wine shadow-xl transition hover:-translate-y-0.5 hover:bg-cream sm:px-7 sm:py-3.5"
           >
-            <Sparkles size={16} /> Get Free Quote
-          </Link>
+            <Sparkles size={16} /> Start my Wedding Journey
+          </button>
           <a
             href={waHref}
             target="_blank"
