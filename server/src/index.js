@@ -59,6 +59,7 @@ const apiCors = cors((req, cb) => {
   return cb(err);
 });
 
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
 connectDb();

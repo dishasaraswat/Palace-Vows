@@ -1,7 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { Calculator, CheckCircle2, Crown, Printer, RotateCcw, Sparkles } from 'lucide-react';
+import {
+  Calculator,
+  CheckCircle2,
+  Crown,
+  FileImage,
+  FileText,
+  Loader2,
+  Printer,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useSettings } from '../context/SettingsContext';
 import {
@@ -56,6 +67,8 @@ export default function BudgetCalculator() {
     typeof saved?.includeAttire === 'boolean' ? saved.includeAttire : true
   );
   const [cities, setCities] = useState(FALLBACK_CITIES);
+  const [exporting, setExporting] = useState(null);
+  const exportRef = useRef(null);
 
   useEffect(() => {
     api
@@ -107,6 +120,83 @@ export default function BudgetCalculator() {
   const quoteHref = `/get-quote?tier=${encodeURIComponent(estimate.tier.label)}&city=${encodeURIComponent(
     city
   )}&guests=${estimate.guests}&budget=${encodeURIComponent(quoteBudgetParam)}`;
+
+  const formattedDate = useMemo(
+    () =>
+      new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+    []
+  );
+
+  const venueTypeLabel = venueType === 'hotel' ? 'Hotel' : 'Royal Heritage';
+
+  const captureExportCanvas = async () => {
+    if (!exportRef.current) throw new Error('Export sheet is not mounted');
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    const { default: html2canvas } = await import('html2canvas');
+    return html2canvas(exportRef.current, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#FFF8F1',
+      logging: false,
+      windowWidth: 840,
+    });
+  };
+
+  const handleDownloadPdf = async () => {
+    if (exporting) return;
+    setExporting('pdf');
+    try {
+      const [canvas, { jsPDF }] = await Promise.all([captureExportCanvas(), import('jspdf')]);
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 8;
+      const maxWidth = pageWidth - margin * 2;
+      const maxHeight = pageHeight - margin * 2;
+      const scaleRatio = Math.min(maxWidth / canvas.width, maxHeight / canvas.height);
+      const renderWidth = canvas.width * scaleRatio;
+      const renderHeight = canvas.height * scaleRatio;
+      const offsetX = (pageWidth - renderWidth) / 2;
+      const offsetY = margin;
+
+      pdf.addImage(imgData, 'PNG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'FAST');
+      const safeCity = city.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      pdf.save(`palace-vows-budget-${safeCity}-${estimate.guests}guests.pdf`);
+      toast.success('Budget estimate PDF downloaded');
+    } catch {
+      toast.error('Unable to generate PDF estimate. Please try again.');
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const handleDownloadJpeg = async () => {
+    if (exporting) return;
+    setExporting('jpeg');
+    try {
+      const canvas = await captureExportCanvas();
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+      const link = document.createElement('a');
+      const safeCity = city.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      link.href = dataUrl;
+      link.download = `palace-vows-budget-${safeCity}-${estimate.guests}guests.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success('Budget estimate JPEG downloaded');
+    } catch {
+      toast.error('Unable to generate JPEG estimate. Please try again.');
+    } finally {
+      setExporting(null);
+    }
+  };
 
   return (
     <div>
@@ -311,16 +401,49 @@ export default function BudgetCalculator() {
               </p>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row print:hidden">
+            <div className="space-y-2.5 print:hidden">
               <Link
                 to={quoteHref}
-                className="btn-primary flex-1 bg-gold py-3 text-center font-semibold text-wine hover:bg-maroon hover:text-cream"
+                className="btn-primary w-full justify-center bg-gold py-3 text-center font-semibold text-wine hover:bg-maroon hover:text-cream"
               >
                 <Sparkles size={16} /> Get a tailored quote
               </Link>
-              <button type="button" onClick={() => window.print()} className="btn-outline py-3">
-                <Printer size={16} /> Print estimate
-              </button>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  disabled={exporting !== null}
+                  className="btn-outline justify-center py-2.5 text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {exporting === 'pdf' ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <FileText size={15} />
+                  )}
+                  {exporting === 'pdf' ? 'Preparing...' : 'Download PDF'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadJpeg}
+                  disabled={exporting !== null}
+                  className="btn-outline justify-center py-2.5 text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {exporting === 'jpeg' ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <FileImage size={15} />
+                  )}
+                  {exporting === 'jpeg' ? 'Preparing...' : 'Download JPEG'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  disabled={exporting !== null}
+                  className="btn-outline justify-center py-2.5 text-xs sm:text-sm disabled:opacity-60"
+                >
+                  <Printer size={15} /> Print estimate
+                </button>
+              </div>
             </div>
 
             <p className="text-center text-xs text-wine/60">Indicative estimate. Saved on this device only.</p>
@@ -377,6 +500,261 @@ export default function BudgetCalculator() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* OFFSCREEN EXPORT TEMPLATE FOR HIGH-RES JPEG & A4 PDF */}
+      <div
+        aria-hidden="true"
+        className="print:hidden"
+        style={{ position: 'fixed', left: '-9999px', top: 0, width: '794px', pointerEvents: 'none', zIndex: -1 }}
+      >
+        <div
+          ref={exportRef}
+          style={{
+            width: '794px',
+            backgroundColor: '#FFF8F1',
+            color: '#5A1428',
+            fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+            border: '2px solid #C9A24B',
+            padding: '32px',
+            boxSizing: 'border-box',
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottom: '2px solid #E2C275',
+              paddingBottom: '18px',
+              marginBottom: '22px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  backgroundColor: '#5A1428',
+                  border: '1.5px solid #C9A24B',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Crown size={24} color="#E2C275" />
+              </div>
+              <div>
+                <div
+                  style={{
+                    fontFamily: '"Playfair Display", Georgia, serif',
+                    fontSize: '26px',
+                    fontWeight: 700,
+                    color: '#5A1428',
+                    lineHeight: 1.1,
+                  }}
+                >
+                  Palace Vows
+                </div>
+                <div
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.28em',
+                    color: '#9A7426',
+                    textTransform: 'uppercase',
+                    marginTop: '4px',
+                  }}
+                >
+                  Plan • Cherish · Royal Rajasthan Weddings
+                </div>
+              </div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '11px', fontWeight: 600, color: '#7B1E3A', textTransform: 'uppercase', letterSpacing: '0.12em' }}>
+                Wedding Budget Estimate
+              </div>
+              <div style={{ fontSize: '12px', color: '#5A1428', marginTop: '4px' }}>Date: {formattedDate}</div>
+            </div>
+          </div>
+
+          {/* Selection parameters */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: '12px',
+              marginBottom: '20px',
+            }}
+          >
+            {[
+              { label: 'Wedding Tier', value: estimate.tier.label },
+              { label: 'Guest Count', value: `${estimate.guests} guests` },
+              { label: 'Functions', value: `${estimate.functions} ${estimate.functions === 1 ? 'function' : 'functions'}` },
+              { label: 'City & Style', value: `${city} · ${venueTypeLabel}` },
+            ].map((item) => (
+              <div
+                key={item.label}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E5D4B3',
+                  borderRadius: '12px',
+                  padding: '12px 14px',
+                }}
+              >
+                <div style={{ fontSize: '10px', fontWeight: 600, color: '#8A5A67', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                  {item.label}
+                </div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: '#5A1428', marginTop: '4px' }}>{item.value}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Total Estimate Hero Box */}
+          <div
+            style={{
+              backgroundColor: '#5A1428',
+              borderRadius: '16px',
+              border: '1.5px solid #C9A24B',
+              padding: '22px 26px',
+              color: '#FFF8F1',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '24px',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.24em', color: '#E2C275', textTransform: 'uppercase' }}>
+                Total Estimated Budget
+              </div>
+              <div
+                style={{
+                  fontFamily: '"Playfair Display", Georgia, serif',
+                  fontSize: '38px',
+                  fontWeight: 700,
+                  color: '#E2C275',
+                  lineHeight: 1.15,
+                  marginTop: '4px',
+                }}
+              >
+                {formatINRCompact(estimate.total)}
+              </div>
+              <div style={{ fontSize: '12px', color: '#F6E8D7', marginTop: '4px' }}>
+                Exact total: {formatINRFull(estimate.total)}
+              </div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '12px', color: '#FFF8F1', fontWeight: 600 }}>
+                {formatINRFull(estimate.perGuest)} per guest
+              </div>
+              <div style={{ fontSize: '12px', color: '#E5D4B3', marginTop: '6px' }}>
+                Estimated Range (±10%):
+              </div>
+              <div style={{ fontSize: '14px', fontWeight: 700, color: '#E2C275', marginTop: '2px' }}>
+                {formatINRCompact(estimate.lowEstimate)} – {formatINRCompact(estimate.highEstimate)}
+              </div>
+            </div>
+          </div>
+
+          {/* Itemised Breakdown */}
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E5D4B3',
+              borderRadius: '16px',
+              padding: '20px 24px',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottom: '1px solid #FBEFEF',
+                paddingBottom: '12px',
+                marginBottom: '14px',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: '"Playfair Display", Georgia, serif',
+                  fontSize: '20px',
+                  fontWeight: 700,
+                  color: '#7B1E3A',
+                }}
+              >
+                Itemised Cost Breakdown
+              </div>
+              <div style={{ fontSize: '12px', color: '#7B1E3A', fontWeight: 600 }}>
+                {estimate.tier.rangeLabel} · Base Plate {formatINRFull(estimate.tier.plateRate)}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {estimate.rows.map((row) => (
+                <div key={row.key} style={{ borderBottom: '1px solid #F7ECE6', paddingBottom: '10px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
+                    <div>
+                      <span style={{ fontSize: '13px', fontWeight: 700, color: '#5A1428' }}>{row.name}</span>
+                      {row.subtitle && (
+                        <span style={{ fontSize: '11px', color: '#8A5A67', marginLeft: '6px' }}>({row.subtitle})</span>
+                      )}
+                    </div>
+                    <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 700, color: '#7B1E3A' }}>
+                        {formatINRCompact(row.amount)}
+                      </span>
+                      <span style={{ fontSize: '11px', color: '#8A5A67', marginLeft: '8px' }}>
+                        ({row.percent.toFixed(1)}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      height: '6px',
+                      width: '100%',
+                      backgroundColor: '#FBEFEF',
+                      borderRadius: '999px',
+                      overflow: 'hidden',
+                      marginTop: '6px',
+                      marginBottom: '4px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        height: '100%',
+                        width: `${Math.min(100, Math.max(row.amount > 0 ? 2 : 0, row.percent))}%`,
+                        backgroundColor: '#C9A24B',
+                        borderRadius: '999px',
+                      }}
+                    />
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#6E4552' }}>{row.formula}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Export Footer */}
+          <div
+            style={{
+              marginTop: '18px',
+              paddingTop: '12px',
+              borderTop: '1px solid #E5D4B3',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '11px',
+              color: '#7A4F5B',
+            }}
+          >
+            <span style={{ fontWeight: 600 }}>Indicative estimate only. Final costs vary by dates, property inventory & custom decor.</span>
+            <span style={{ fontWeight: 700, color: '#7B1E3A' }}>Palace Vows · Rajasthan</span>
           </div>
         </div>
       </div>

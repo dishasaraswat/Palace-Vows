@@ -19,3 +19,6 @@ Images upload to Cloudinary (or `server/uploads` if Cloudinary env vars are unse
    - Bash: `NODE_ENV=production npm start`
 3. Expose port 5000 with ngrok: `ngrok http 5000`
 `trust proxy` and CORS for `*.ngrok-free.app` / `*.ngrok.app` are enabled automatically.
+
+## Security & Code Protection Note
+Production client builds disable source maps, strip comments and console logs, minify/mangle JS, and guard against right-click/devtools shortcuts on public routes. However, front-end code delivered to a browser can never be fully hidden—all real secrets, API keys, and sensitive logic stay on the server.
