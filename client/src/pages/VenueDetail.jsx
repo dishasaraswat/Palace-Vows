@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
 import { GitCompare, Heart, Sparkles, X } from 'lucide-react';
-import api from '../api/axios';
+import api, { mediaUrl, onImgError } from '../api/axios';
 import Spinner from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
 import LazyImage from '../components/LazyImage';
@@ -10,7 +10,6 @@ import VenueCard from '../components/VenueCard';
 import EnquiryForm from '../components/EnquiryForm';
 import { useWishlist } from '../context/WishlistContext';
 import { useCompare } from '../context/CompareContext';
-import { mediaUrl, onImgError } from '../api/axios';
 
 export default function VenueDetail() {
   const { slug } = useParams();
@@ -28,10 +27,18 @@ export default function VenueDetail() {
       .catch(() => setError('Venue not found'));
   }, [slug]);
 
-  if (error) return <div className="p-10"><EmptyState title={error} /></div>;
+  if (error) {
+    return (
+      <div className="p-10">
+        <EmptyState title={error} />
+      </div>
+    );
+  }
   if (!payload) return <Spinner />;
+
   const { venue, similar } = payload;
   const mapSrc = `https://maps.google.com/maps?q=${venue.lat},${venue.lng}&z=14&output=embed`;
+  const quoteHref = `/get-quote?venue=${encodeURIComponent(venue.name)}&city=${encodeURIComponent(venue.city || '')}`;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
@@ -40,17 +47,12 @@ export default function VenueDetail() {
       </Helmet>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-gold">
-            {venue.city} · {venue.type === 'fort-heritage-resort' ? 'Royal Heritage' : 'Hotel'}
-          </p>
+          <p className="text-xs uppercase tracking-widest text-gold">{venue.city}</p>
           <h1 className="font-playfair text-4xl text-maroon">{venue.name}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to={`/get-quote?venue=${encodeURIComponent(venue.name)}&city=${encodeURIComponent(venue.city || '')}`}
-            className="btn-primary bg-gold text-wine hover:bg-maroon hover:text-cream"
-          >
-            <Sparkles size={16} /> Get Quote
+          <Link to={quoteHref} className="btn-gold">
+            <Sparkles size={16} /> Request Price
           </Link>
           <button type="button" className="btn-outline" onClick={() => toggleCompare(venue._id)}>
             <GitCompare size={16} /> {hasCompare(venue._id) ? 'In Compare' : 'Compare'}
@@ -60,35 +62,49 @@ export default function VenueDetail() {
           </button>
         </div>
       </div>
+
       <div className="mt-6 grid gap-3 md:grid-cols-3">
         {(venue.images || []).map((img, i) => (
-          <button key={img._id || i} onClick={() => setLight(mediaUrl(img.url))} className="overflow-hidden rounded-2xl">
-            <LazyImage src={img.url} alt="" className="h-56 w-full object-cover" />
+          <button
+            key={img._id || i}
+            type="button"
+            onClick={() => setLight(mediaUrl(img.url))}
+            className="overflow-hidden rounded-2xl"
+          >
+            <LazyImage src={img.url} alt={venue.name} className="h-56 w-full object-cover" />
           </button>
         ))}
       </div>
+
       {light && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-6" onClick={() => setLight(null)}>
-          <button className="absolute right-6 top-6 text-white" onClick={() => setLight(null)}>
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-6"
+          onClick={() => setLight(null)}
+        >
+          <button type="button" className="absolute right-6 top-6 text-white" onClick={() => setLight(null)}>
             <X />
           </button>
           <img src={light} alt="" onError={onImgError} className="max-h-[90vh] max-w-full rounded-xl" />
         </div>
       )}
+
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-8">
           <p className="leading-relaxed text-wine/80">{venue.description}</p>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div className="card p-4 text-sm">Capacity {venue.capacityMin}–{venue.capacityMax}</div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="card p-4 text-sm">Capacity {venue.capacityMin}–{venue.capacityMax} guests</div>
             <div className="card p-4 text-sm">{venue.rooms} rooms</div>
-            <div className="card p-4 text-sm">₹{Number(venue.pricePerPlate).toLocaleString('en-IN')}/plate</div>
-            <div className="card p-4 text-sm">From ₹{Number(venue.priceStarting).toLocaleString('en-IN')}</div>
+            <Link to={quoteHref} className="btn-gold justify-center text-sm">
+              <Sparkles size={15} /> Request Price
+            </Link>
           </div>
           <div>
             <h2 className="font-playfair text-2xl text-maroon">Amenities</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {(venue.amenities || []).map((a) => (
-                <span key={a} className="rounded-full bg-blush px-3 py-1 text-xs">{a}</span>
+                <span key={a} className="rounded-full bg-blush px-3 py-1 text-xs">
+                  {a}
+                </span>
               ))}
             </div>
           </div>

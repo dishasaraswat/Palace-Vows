@@ -8,7 +8,7 @@ export default function VenueCard({ venue }) {
   const { hasVenue, toggleVenue } = useWishlist();
   const { has, toggle } = useCompare();
   const loved = hasVenue(venue._id);
-  const isHeritage = venue.type === 'fort-heritage-resort';
+  const quoteHref = `/get-quote?venue=${encodeURIComponent(venue.name)}&city=${encodeURIComponent(venue.city || '')}`;
 
   return (
     <article className="card group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl">
@@ -20,16 +20,13 @@ export default function VenueCard({ venue }) {
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent" />
 
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {venue.featured && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-semibold text-wine shadow-sm">
+        {venue.featured && (
+          <div className="absolute left-3 top-3">
+            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] px-2.5 py-1 text-[11px] font-semibold text-wine shadow-sm">
               <Sparkles size={11} /> Featured
             </span>
-          )}
-          <span className="rounded-full bg-wine/90 px-2.5 py-1 text-[11px] font-medium text-cream backdrop-blur-sm">
-            {isHeritage ? 'Royal Heritage' : 'Hotel'}
-          </span>
-        </div>
+          </div>
+        )}
 
         <button
           type="button"
@@ -58,25 +55,23 @@ export default function VenueCard({ venue }) {
           </span>
         </div>
 
-        <div className="flex items-baseline justify-between border-t border-blush pt-2.5">
-          <p className="font-semibold text-maroon">
-            From ₹{Number(venue.priceStarting || 0).toLocaleString('en-IN')}
-          </p>
-          {venue.pricePerPlate > 0 && (
-            <span className="text-xs text-wine/65">
-              ₹{Number(venue.pricePerPlate).toLocaleString('en-IN')}/plate
-            </span>
-          )}
+        <div className="border-t border-blush pt-2.5">
+          <Link to={quoteHref} className="btn-gold w-full py-2 text-xs">
+            <Sparkles size={13} /> Request Price
+          </Link>
         </div>
 
-        <div className="flex gap-2 pt-1">
-          <Link to={`/venues/${venue.slug}`} className="btn-primary flex-1 text-center text-xs">
+        <div className="flex gap-2 pt-0.5">
+          <Link
+            to={`/venues/${venue.slug}`}
+            className="btn-outline flex-1 border-maroon/30 py-2 text-center text-xs hover:bg-maroon hover:text-cream"
+          >
             View
           </Link>
           <button
             type="button"
             onClick={() => toggle(venue._id)}
-            className={`btn-outline flex-1 text-xs ${has(venue._id) ? 'bg-gold/30' : ''}`}
+            className={`btn-outline flex-1 py-2 text-xs ${has(venue._id) ? 'bg-gold/30' : ''}`}
           >
             <GitCompare size={14} /> Compare
           </button>

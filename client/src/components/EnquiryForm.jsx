@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { Loader2, Send } from 'lucide-react';
 import api from '../api/axios';
 import { useCustomer } from '../context/CustomerContext';
 
@@ -44,7 +45,8 @@ export default function EnquiryForm({ kind, targetId, targetName }) {
       <input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} />
       <input type="number" placeholder="Guests" value={form.guests} onChange={(e) => setForm({ ...form, guests: e.target.value })} />
       <textarea rows={4} placeholder="Message" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-      <button className="btn-primary w-full" disabled={busy}>
+      <button className="btn-gold w-full" disabled={busy}>
+        {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
         {busy ? 'Sending…' : 'Send enquiry'}
       </button>
     </form>

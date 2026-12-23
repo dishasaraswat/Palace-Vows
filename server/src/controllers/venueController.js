@@ -32,7 +32,6 @@ const listPublic = asyncHandler(async (req, res) => {
   }
   if (req.query.minCapacity) filter.capacityMax = { $gte: Number(req.query.minCapacity) };
   if (req.query.maxCapacity) filter.capacityMin = { $lte: Number(req.query.maxCapacity) };
-  if (req.query.rating) filter.rating = { $gte: Number(req.query.rating) };
   if (req.query.amenities) {
     const list = String(req.query.amenities)
       .split(',')

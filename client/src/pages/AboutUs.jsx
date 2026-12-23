@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { Compass, Crown, HeartHandshake, ShieldCheck, Sparkles } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { Compass, Crown, HeartHandshake, Loader2, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../api/axios';
 import LazyImage from '../components/LazyImage';
+import { useCustomer } from '../context/CustomerContext';
 import { sanitizeRichContent } from '../utils/sanitizeRichContent';
 
 const DEFAULT_HERO =
@@ -40,7 +42,7 @@ const STEPS = [
   {
     step: '02',
     title: 'Compare & Shortlist',
-    text: 'Save favourites to your wishlist and compare capacity, room count, per-plate rates, and amenities side by side.',
+    text: 'Save favourites to your wishlist and compare capacity, room count, and amenities side by side.',
   },
   {
     step: '03',
@@ -56,14 +58,22 @@ const STEPS = [
 
 const VALUES = [
   ['Heritage First', 'Honouring sandstone architecture, regional craft, and gracious Rajasthani mehmaan-nawazi.'],
-  ['Calm Transparency', 'Clear guest capacities, starting prices, and honest guidance with zero hidden clutter.'],
+  ['Calm Transparency', 'Clear guest capacities, verified spaces, and honest guidance with zero hidden clutter.'],
   ['Artisanal Detail', 'Championing local photographers, folk musicians, and handcrafted guest favours.'],
   ['Family Focus', 'Designing multi-day celebrations where elders, friends, and hosts stay effortlessly together.'],
 ];
 
 export default function AboutUs() {
+  const { profile } = useCustomer();
   const [page, setPage] = useState(null);
   const [counts, setCounts] = useState({ venues: 12, vendors: 12, cities: 20, couples: 450 });
+  const [contact, setContact] = useState({
+    name: profile?.name || '',
+    phone: profile?.phone || '',
+    email: profile?.email || '',
+    message: '',
+  });
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api
@@ -90,6 +100,47 @@ export default function AboutUs() {
   const heroSrc = page?.heroImage?.url || DEFAULT_HERO;
   const storyHtml = sanitizeRichContent(page?.content || DEFAULT_STORY);
 
+  const onContactSubmit = async (e) => {
+    e.preventDefault();
+    const name = contact.name.trim();
+    const phone = contact.phone.trim();
+    const email = contact.email.trim();
+    const message = contact.message.trim();
+    if (!name) {
+      toast.error('Please enter your name');
+      return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+    if (phone && phone.replace(/\D/g, '').length < 7) {
+      toast.error('Please enter a valid phone number');
+      return;
+    }
+    if (!message) {
+      toast.error('Please enter your message');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await api.post('/contact', {
+        name,
+        phone,
+        email,
+        subject: 'About Us Contact Form',
+        message,
+      });
+      toast.success('Message sent! Our Jaipur team will reply soon.');
+      setContact((prev) => ({ ...prev, message: '' }));
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not send message');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div>
       <Helmet>
@@ -109,7 +160,7 @@ export default function AboutUs() {
           <LazyImage src={heroSrc} alt="Palace Vows Rajasthan Heritage" className="h-full w-full object-cover" />
         </div>
         <div className="relative mx-auto max-w-5xl px-4 pb-20 pt-28 text-center">
-          <p className="text-xs uppercase tracking-[0.35em] text-gold">HERITAGE • HOSPITALITY</p>
+          <p className="text-xs uppercase tracking-[0.35em] text-goldLight">HERITAGE • HOSPITALITY</p>
           <h1 className="mt-4 font-playfair text-4xl md:text-6xl">
             {page?.title || 'About Palace Vows'}
           </h1>
@@ -155,7 +206,7 @@ export default function AboutUs() {
             ['Happy Couples', `${counts.couples}+`],
           ].map(([label, val]) => (
             <div key={label} className="rounded-2xl border border-gold/25 bg-maroon/40 p-6 text-center">
-              <p className="font-playfair text-4xl text-gold">{val}</p>
+              <p className="text-gold-gradient font-playfair text-4xl font-bold">{val}</p>
               <p className="mt-2 text-xs uppercase tracking-[0.2em] text-cream/80">{label}</p>
             </div>
           ))}
@@ -218,19 +269,81 @@ export default function AboutUs() {
         </div>
       </section>
 
+      {/* Contact Form Section */}
+      <section className="bg-blush/70 py-16">
+        <div className="mx-auto max-w-3xl px-4">
+          <div className="text-center">
+            <p className="text-xs uppercase tracking-[0.25em] text-gold">GET IN TOUCH</p>
+            <h2 className="mt-2 font-playfair text-3xl text-maroon">Write to our Jaipur desk</h2>
+            <p className="mt-2 text-sm text-wine/75">
+              Have a question about venues, guest logistics, or custom wedding planning? Drop us a message.
+            </p>
+          </div>
+          <form
+            noValidate
+            onSubmit={onContactSubmit}
+            className="mt-8 grid gap-4 rounded-3xl border border-gold/25 bg-white p-6 shadow-card sm:grid-cols-2 sm:p-8"
+          >
+            <div>
+              <label className="mb-1 block text-xs font-medium text-wine/75">Full Name *</label>
+              <input
+                required
+                placeholder="Your name"
+                value={contact.name}
+                onChange={(e) => setContact({ ...contact, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-wine/75">Phone / WhatsApp</label>
+              <input
+                placeholder="+91 98765 43210"
+                value={contact.phone}
+                onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-medium text-wine/75">Email *</label>
+              <input
+                required
+                type="email"
+                placeholder="you@example.com"
+                value={contact.email}
+                onChange={(e) => setContact({ ...contact, email: e.target.value })}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-medium text-wine/75">Message *</label>
+              <textarea
+                required
+                rows={4}
+                placeholder="How can we help with your Rajasthan celebration?"
+                value={contact.message}
+                onChange={(e) => setContact({ ...contact, message: e.target.value })}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <button type="submit" disabled={busy} className="btn-gold w-full py-3">
+                {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+                {busy ? 'Sending…' : 'Send Message'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="bg-maroon py-16 text-center text-cream">
         <div className="mx-auto max-w-3xl px-4">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold">Begin Your Celebration</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-goldLight">Begin Your Celebration</p>
           <h2 className="mt-3 font-playfair text-3xl md:text-4xl">Ready to shortlist your Rajasthan venue?</h2>
           <p className="mt-3 text-cream/80">
             Share your preferred cities, dates, and guest count with our Jaipur planning desk.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-4">
-            <Link to="/contact" className="btn-outline border-gold text-cream hover:bg-gold hover:text-wine">
-              Enquire Now
+            <Link to="/get-quote" className="btn-gold">
+              <Sparkles size={15} /> Enquire Now
             </Link>
-            <Link to="/venues" className="btn-primary bg-gold text-wine hover:bg-cream">
+            <Link to="/venues" className="btn-outline border-goldLight text-cream hover:bg-gold/20">
               Browse Venues
             </Link>
           </div>

@@ -29,7 +29,6 @@ export default function Venues({ presetType }) {
     minPrice: params.get('minPrice') || '',
     maxPrice: params.get('maxPrice') || params.get('budget') || '',
     minCapacity: params.get('minCapacity') || '',
-    rating: params.get('rating') || '',
     amenities: params.get('amenities') || '',
     sort: params.get('sort') || 'newest',
     q: params.get('q') || '',
@@ -82,11 +81,6 @@ export default function Venues({ presetType }) {
           <input type="number" placeholder="Min price" value={filters.minPrice} onChange={(e) => set('minPrice', e.target.value)} />
           <input type="number" placeholder="Max price" value={filters.maxPrice} onChange={(e) => set('maxPrice', e.target.value)} />
           <input type="number" placeholder="Min guests" value={filters.minCapacity} onChange={(e) => set('minCapacity', e.target.value)} />
-          <select value={filters.rating} onChange={(e) => set('rating', e.target.value)}>
-            <option value="">Any rating</option>
-            <option value="4">4+</option>
-            <option value="4.5">4.5+</option>
-          </select>
           <select value={filters.amenities} onChange={(e) => set('amenities', e.target.value)}>
             <option value="">Amenities</option>
             {AMENITIES.map((a) => (

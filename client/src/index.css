@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --pv-maroon: #7b1e3a;
+  --pv-wine: #5a1428;
+  --pv-gold: #c9a24b;
+  --pv-gold-light: #e2c275;
+  --pv-gold-gradient: linear-gradient(135deg, #c9a24b 0%, #e2c275 100%);
+  --pv-blush: #fbefef;
+  --pv-cream: #fff8f1;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -25,15 +35,33 @@ body {
 }
 
 .gold-line {
-  @apply h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent;
+  height: 2px;
+  width: 6rem;
+  background: linear-gradient(90deg, transparent, var(--pv-gold), var(--pv-gold-light), transparent);
+}
+
+.text-gold-gradient {
+  background: var(--pv-gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold shadow-card transition duration-200 hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60;
+  background: var(--pv-gold-gradient);
+  color: var(--pv-wine);
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-maroon px-6 py-2.5 text-sm font-medium text-cream shadow-card transition hover:bg-wine;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium shadow-card transition duration-200 hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60;
+  background: var(--pv-gold-gradient);
+  color: var(--pv-wine);
 }
 
 .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold bg-transparent px-6 py-2.5 text-sm font-medium text-maroon transition hover:bg-gold/20;
+  @apply inline-flex items-center justify-center gap-2 rounded-full border bg-transparent px-6 py-2.5 text-sm font-medium text-maroon transition hover:bg-gold/20 disabled:opacity-60;
+  border-color: var(--pv-gold);
 }
 
 .card {

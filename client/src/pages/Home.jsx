@@ -16,9 +16,11 @@ import {
   Crown,
   GitCompare,
   HeartHandshake,
+  Loader2,
   MapPin,
   MessageCircle,
   Quote,
+  Send,
   ShieldCheck,
   Sparkles,
   Users,
@@ -348,7 +350,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => openJourney()}
-            className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-wine shadow-xl transition hover:-translate-y-0.5 hover:bg-cream sm:px-7 sm:py-3.5"
+            className="btn-gold px-6 py-3 shadow-xl sm:px-7 sm:py-3.5"
           >
             <Sparkles size={16} /> Start my Wedding Journey
           </button>
@@ -400,7 +402,7 @@ export default function Home() {
             <option value="3000000">Up to ₹30 Lakhs</option>
             <option value="6000000">Up to ₹60 Lakhs</option>
           </select>
-          <button type="submit" className="btn-primary w-full py-3 font-semibold">
+          <button type="submit" className="btn-gold w-full py-3 font-semibold">
             Find my venue
           </button>
         </form>
@@ -485,11 +487,7 @@ export default function Home() {
                     to={`/get-quote?tier=${encodeURIComponent(tier.name)}&budget=${encodeURIComponent(
                       `${tier.name} (${tier.range})`
                     )}`}
-                    className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-                      idx === 1
-                        ? 'bg-gold text-wine hover:bg-cream'
-                        : 'bg-maroon text-cream hover:bg-wine'
-                    }`}
+                    className="btn-gold mt-6 w-full py-2.5 text-xs font-semibold"
                   >
                     Get exact quote <ArrowRight size={14} />
                   </Link>
@@ -513,7 +511,7 @@ export default function Home() {
               </div>
               <Link
                 to="/plan/budget-calculator"
-                className="btn-primary shrink-0 bg-gold px-6 py-3 font-semibold text-wine hover:bg-maroon hover:text-cream"
+                className="btn-gold shrink-0 px-6 py-3 font-semibold"
               >
                 Open Budget Calculator <ArrowRight size={16} />
               </Link>
@@ -858,7 +856,8 @@ export default function Home() {
                     value={consult.phone}
                     onChange={(e) => setConsult({ ...consult, phone: e.target.value })}
                   />
-                  <button type="submit" disabled={consultBusy} className="btn-primary w-full py-3 sm:col-span-2">
+                  <button type="submit" disabled={consultBusy} className="btn-gold w-full py-3 sm:col-span-2">
+                    {consultBusy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                     {consultBusy ? 'Sending…' : 'Book Free Consultation'}
                   </button>
                 </form>

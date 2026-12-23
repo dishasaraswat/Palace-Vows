@@ -7,6 +7,7 @@ export default {
         maroon: '#7B1E3A',
         wine: '#5A1428',
         gold: '#C9A24B',
+        goldLight: '#E2C275',
         blush: '#FBEFEF',
         cream: '#FFF8F1',
       },

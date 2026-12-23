@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import toast from 'react-hot-toast';
+import { Loader2, Send } from 'lucide-react';
 import api from '../api/axios';
 
 export default function JoinNetwork() {
@@ -74,7 +75,8 @@ export default function JoinNetwork() {
         <input placeholder="Portfolio link" value={form.portfolioLink} onChange={(e) => setForm({ ...form, portfolioLink: e.target.value })} />
         <textarea rows={4} placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-        <button className="btn-primary" disabled={busy}>
+        <button className="btn-gold" disabled={busy}>
+          {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
           {busy ? 'Sending…' : 'Submit application'}
         </button>
       </form>

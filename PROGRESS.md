@@ -16,8 +16,8 @@
 - [x] Customer profile (`CustomerContext` + `pv_customer_profile` localStorage, navbar initials chip with edit modal) — **DONE**
 
 ## Shared UI & Context
-- [x] Navbar (`client/src/components/Navbar.jsx`, scroll state, `Wedding Venue` + `Vendor` icon/description menus, no `Plan` menu, `Start my Wedding Journey` gold CTA & `My Profile` chip) — **DONE**
-- [x] Footer (`client/src/components/Footer.jsx`, updated links & `Start my Wedding Journey` CTA) — **DONE**
+- [x] Navbar (`client/src/components/Navbar.jsx`, scroll state, deep wine + `#C9A24B`→`#E2C275` gold gradient theme & hover/active gold underlines, `Wedding Venue` + `Vendor` icon/description menus, `Start my Wedding Journey` gold CTA & `My Profile` chip) — **DONE**
+- [x] Footer (`client/src/components/Footer.jsx`, gold `Start my Wedding Journey` CTA band, 5-column layout, social icons row, no postal address) — **DONE**
 - [x] Wedding Journey modal (`client/src/components/WeddingJourneyModal.jsx`, saves `Enquiry` with `source: 'wedding-journey'` & localStorage customer profile) — **DONE**
 - [x] Floating WhatsApp button, floating Compare Shortlist bar & mobile sticky bottom bar (`client/src/components/FloatingActions.jsx`) — **DONE**
 - [x] Scroll reveal & skeleton loaders (`client/src/components/Reveal.jsx`, `client/src/components/SkeletonCard.jsx`) — **DONE**
@@ -71,3 +71,4 @@
 - **Home Hero Fade Slider & Rajasthan-Only Palace Images** (`npm run build`, `npm run seed`, `/api/settings/hero-slides` auto/manual priority, `w_1920,q_auto,f_auto` Cloudinary URLs HTTP 200, preload/lazy-load, desktop & mobile `375x812` hero checks) — **PASS**
 - **Single-Port Production & Public Tunnel Readiness** (`npm run build`, `NODE_ENV=production npm start` on `http://localhost:5000`: `/`, `/assets/*.js`, `/assets/*.css`, `/api/health`, `/health` with `Origin: https://test.app.lhr.life` & `Host: test.app.lhr.life`, plus `*.trycloudflare.com`, `*.loca.lt`, `*.ngrok-free.app`, `*.ngrok.app`, dynamic `X-Forwarded-Host` same-origin, and cross-origin API blocking) — **PASS**
 - **No-Login Public Site, Wedding Journey, Customer Profile, Find My Palace, Compare Fix & Mobile Navbar** (`npm run build`, public APIs without token, `POST /enquiries` `source=wedding-journey` in admin Enquiries, localStorage `Wishlist` & `Compare` table with `/venues?ids=...`, `/find-my-palace` 4-step top-3 matches, `/admin/login`, desktop `1280x800` & mobile `375x812` browser verification) — **PASS**
+- **Gold Theme Refresh, Price/Type Removal, Rating Filter Removal, Multi-Column Footer, Send+Spinner Forms, About Us & Contact Socials** (`npm run build`, CSS vars + `.btn-gold`, `VenueCard` & `VenueDetail` `Request Price` without prices/type badge, `Venues` without rating filter, `Footer` gold band & social icons without address, `AboutUs` contact form `201 Created`, `Contact` social icons without address, `Send`+spinner on all forms, desktop `1280x800` & mobile `375x812`) — **PASS**

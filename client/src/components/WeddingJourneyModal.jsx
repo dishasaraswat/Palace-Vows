@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Send, Sparkles, UserRound, X } from 'lucide-react';
+import { Loader2, Send, Sparkles, UserRound, X } from 'lucide-react';
 import api from '../api/axios';
 import { useCustomer } from '../context/CustomerContext';
 
@@ -207,9 +207,10 @@ function JourneyModal() {
             <button
               type="submit"
               disabled={busy}
-              className="btn-primary bg-gold font-semibold text-wine hover:bg-maroon hover:text-cream"
+              className="btn-gold font-semibold"
             >
-              <Send size={15} /> {busy ? 'Sending…' : 'Submit Journey'}
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+              {busy ? 'Sending…' : 'Submit Journey'}
             </button>
           </div>
         </form>

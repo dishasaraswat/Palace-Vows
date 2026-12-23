@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { CheckCircle2, Clock, Mail, MessageCircle, Phone, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, Mail, MessageCircle, Phone, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../api/axios';
 import GoogleFormEmbed, { isValidGoogleFormUrl } from '../components/GoogleFormEmbed';
 import { useCustomer } from '../context/CustomerContext';
@@ -220,7 +220,8 @@ export default function GetQuote() {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <button type="submit" disabled={busy} className="btn-primary w-full py-3">
+                    <button type="submit" disabled={busy} className="btn-gold w-full py-3">
+                      {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                       {busy ? 'Submitting…' : 'Get Free Quote'}
                     </button>
                   </div>
