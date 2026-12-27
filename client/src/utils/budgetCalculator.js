@@ -137,7 +137,6 @@ export function calculateBudget({
   tierKey = 'classic',
   guests: rawGuests = 350,
   functions: rawFunctions = 3,
-  city = 'Jaipur',
   venueType = 'fort-heritage-resort',
   includeAttire = true,
 }) {
@@ -148,7 +147,7 @@ export function calculateBudget({
   const functions = Math.min(7, Math.max(1, Math.round(Number(rawFunctions) || 3)));
   const safeVenueType = venueType === 'hotel' ? 'hotel' : 'fort-heritage-resort';
 
-  const cityMult = rates.cityMultipliers[city] ?? rates.cityMultipliers.default ?? 1;
+  const cityMult = 1;
   const venueMult = rates.venueTypeMultipliers[safeVenueType] ?? 1;
   const nights = Math.max(1, Math.ceil(functions / 2));
 
@@ -174,7 +173,6 @@ export function calculateBudget({
   const total = subtotal + bufferAmount;
 
   const multTags = [];
-  if (cityMult !== 1) multTags.push(`${city} ${cityMult}x`);
   if (venueMult !== 1) multTags.push(`Royal Heritage ${venueMult}x`);
   const multSuffix = multTags.length ? ` (${multTags.join(' · ')})` : '';
 
@@ -197,7 +195,7 @@ export function calculateBudget({
       name: 'Guest stay and travel',
       subtitle: 'room blocks, transfers, hampers',
       amount: guestStayAndTravel,
-      formula: `${formatINRFull(tier.stayPerGuest)}/guest × ${guests} guests × ${nights} night${nights > 1 ? 's' : ''}${cityMult !== 1 ? ` (${city} ${cityMult}x)` : ''}`,
+      formula: `${formatINRFull(tier.stayPerGuest)}/guest × ${guests} guests × ${nights} night${nights > 1 ? 's' : ''}`,
     },
     {
       key: 'planner',
@@ -246,7 +244,6 @@ export function calculateBudget({
     tierKey: safeTierKey,
     guests,
     functions,
-    city,
     venueType: safeVenueType,
     includeAttire,
     total,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Calculator,
   CheckCircle2,
@@ -10,10 +10,10 @@ import {
   Loader2,
   Printer,
   RotateCcw,
+  Share2,
   Sparkles,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../api/axios';
 import { useSettings } from '../context/SettingsContext';
 import {
   TIER_KEYS,
@@ -24,17 +24,6 @@ import {
 } from '../utils/budgetCalculator';
 
 const STORAGE_KEY = 'pv_budget_calc_v1';
-const FALLBACK_CITIES = [
-  'Jaipur',
-  'Udaipur',
-  'Jodhpur',
-  'Jaisalmer',
-  'Pushkar',
-  'Kumbhalgarh',
-  'Ranthambore',
-  'Bikaner',
-  'Neemrana',
-];
 
 function loadSavedState() {
   try {
@@ -50,46 +39,55 @@ function loadSavedState() {
 export default function BudgetCalculator() {
   const s = useSettings() || {};
   const rates = useMemo(() => normalizeRates(s.budgetCalculatorRates), [s.budgetCalculatorRates]);
+  const [searchParams] = useSearchParams();
 
   const saved = useMemo(() => loadSavedState(), []);
-  const [tierKey, setTierKey] = useState(TIER_KEYS.includes(saved?.tierKey) ? saved.tierKey : 'classic');
+  const urlTier = searchParams.get('tier');
+  const urlGuests = Number(searchParams.get('guests'));
+  const urlFunctions = Number(searchParams.get('functions'));
+  const urlVenueType = searchParams.get('venueType');
+  const urlAttire = searchParams.get('attire');
+
+  const [tierKey, setTierKey] = useState(() => {
+    if (TIER_KEYS.includes(urlTier)) return urlTier;
+    return TIER_KEYS.includes(saved?.tierKey) ? saved.tierKey : 'classic';
+  });
   const [guests, setGuests] = useState(() => {
+    if (Number.isFinite(urlGuests) && urlGuests >= 50 && urlGuests <= 2000) {
+      return Math.round(urlGuests / 10) * 10;
+    }
     const g = Number(saved?.guests);
     return Number.isFinite(g) && g >= 50 && g <= 2000 ? Math.round(g / 10) * 10 : 350;
   });
   const [functions, setFunctions] = useState(() => {
+    if (Number.isFinite(urlFunctions) && urlFunctions >= 1 && urlFunctions <= 7) {
+      return Math.round(urlFunctions);
+    }
     const f = Number(saved?.functions);
     return Number.isFinite(f) && f >= 1 && f <= 7 ? Math.round(f) : 3;
   });
-  const [city, setCity] = useState(typeof saved?.city === 'string' && saved.city ? saved.city : 'Jaipur');
-  const [venueType, setVenueType] = useState(saved?.venueType === 'hotel' ? 'hotel' : 'fort-heritage-resort');
-  const [includeAttire, setIncludeAttire] = useState(
-    typeof saved?.includeAttire === 'boolean' ? saved.includeAttire : true
-  );
-  const [cities, setCities] = useState(FALLBACK_CITIES);
+  const [venueType, setVenueType] = useState(() => {
+    if (urlVenueType === 'hotel' || urlVenueType === 'fort-heritage-resort') return urlVenueType;
+    return saved?.venueType === 'hotel' ? 'hotel' : 'fort-heritage-resort';
+  });
+  const [includeAttire, setIncludeAttire] = useState(() => {
+    if (urlAttire === '0' || urlAttire === 'false') return false;
+    if (urlAttire === '1' || urlAttire === 'true') return true;
+    return typeof saved?.includeAttire === 'boolean' ? saved.includeAttire : true;
+  });
   const [exporting, setExporting] = useState(null);
   const exportRef = useRef(null);
-
-  useEffect(() => {
-    api
-      .get('/cities')
-      .then((r) => {
-        const list = Array.isArray(r.data) ? r.data.map((c) => c.name).filter(Boolean) : [];
-        if (list.length > 0) setCities(list);
-      })
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ tierKey, guests, functions, city, venueType, includeAttire })
+        JSON.stringify({ tierKey, guests, functions, venueType, includeAttire })
       );
     } catch {
       // Ignore storage quota / privacy mode errors
     }
-  }, [tierKey, guests, functions, city, venueType, includeAttire]);
+  }, [tierKey, guests, functions, venueType, includeAttire]);
 
   const estimate = useMemo(
     () =>
@@ -98,18 +96,16 @@ export default function BudgetCalculator() {
         tierKey,
         guests,
         functions,
-        city,
         venueType,
         includeAttire,
       }),
-    [rates, tierKey, guests, functions, city, venueType, includeAttire]
+    [rates, tierKey, guests, functions, venueType, includeAttire]
   );
 
   const resetAll = () => {
     setTierKey('classic');
     setGuests(350);
     setFunctions(3);
-    setCity('Jaipur');
     setVenueType('fort-heritage-resort');
     setIncludeAttire(true);
   };
@@ -117,9 +113,56 @@ export default function BudgetCalculator() {
   const quoteBudgetParam = `${estimate.tier.label} · ${formatINRCompact(estimate.lowEstimate)} – ${formatINRCompact(
     estimate.highEstimate
   )}`;
-  const quoteHref = `/get-quote?tier=${encodeURIComponent(estimate.tier.label)}&city=${encodeURIComponent(
-    city
-  )}&guests=${estimate.guests}&budget=${encodeURIComponent(quoteBudgetParam)}`;
+  const quoteHref = `/get-quote?tier=${encodeURIComponent(estimate.tier.label)}&guests=${
+    estimate.guests
+  }&budget=${encodeURIComponent(quoteBudgetParam)}`;
+
+  const shareUrl = useMemo(() => {
+    const params = new URLSearchParams({
+      tier: tierKey,
+      guests: String(estimate.guests),
+      functions: String(estimate.functions),
+      venueType,
+      attire: includeAttire ? '1' : '0',
+    });
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}/plan/budget-calculator?${params.toString()}`;
+  }, [tierKey, estimate.guests, estimate.functions, venueType, includeAttire]);
+
+  const handleShare = async () => {
+    const url = shareUrl;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Palace Vows Wedding Budget Estimate',
+          text: `${estimate.tier.label} tier (${estimate.guests} guests, ${estimate.functions} functions): ${formatINRCompact(
+            estimate.total
+          )}`,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      toast.success('Link copied');
+    } catch {
+      toast.error('Could not copy link');
+    }
+  };
 
   const formattedDate = useMemo(
     () =>
@@ -167,8 +210,7 @@ export default function BudgetCalculator() {
       const offsetY = margin;
 
       pdf.addImage(imgData, 'PNG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'FAST');
-      const safeCity = city.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      pdf.save(`palace-vows-budget-${safeCity}-${estimate.guests}guests.pdf`);
+      pdf.save(`palace-vows-budget-${estimate.tierKey}-${estimate.guests}guests.pdf`);
       toast.success('Budget estimate PDF downloaded');
     } catch {
       toast.error('Unable to generate PDF estimate. Please try again.');
@@ -184,9 +226,8 @@ export default function BudgetCalculator() {
       const canvas = await captureExportCanvas();
       const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
       const link = document.createElement('a');
-      const safeCity = city.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       link.href = dataUrl;
-      link.download = `palace-vows-budget-${safeCity}-${estimate.guests}guests.jpg`;
+      link.download = `palace-vows-budget-${estimate.tierKey}-${estimate.guests}guests.jpg`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -215,7 +256,7 @@ export default function BudgetCalculator() {
           </p>
           <h1 className="mt-2 font-playfair text-3xl sm:text-4xl md:text-5xl">Wedding Budget Calculator</h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-cream/85 print:text-wine/80">
-            Select a wedding tier, adjust guest count, functions, and Rajasthan city to see a live itemised estimate.
+            Select a wedding tier, adjust guest count, functions, and venue style to see a live itemised estimate.
           </p>
         </div>
       </section>
@@ -267,9 +308,6 @@ export default function BudgetCalculator() {
                     <h3 className="mt-3 font-playfair text-2xl font-semibold text-maroon">{t.label}</h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-wine/75">{t.description}</p>
                   </div>
-                  <p className="mt-3 border-t border-gold/20 pt-2 text-[11px] font-medium text-wine/70">
-                    Base plate: {formatINRFull(t.plateRate)}
-                  </p>
                 </button>
               );
             })}
@@ -343,23 +381,6 @@ export default function BudgetCalculator() {
               <p className="mt-1 text-xs text-wine/65">Haldi, Mehendi, Sangeet, Wedding, Reception</p>
             </div>
 
-            {/* City select */}
-            <div>
-              <label htmlFor="calc-city" className="mb-1.5 block text-sm font-medium text-wine">
-                Rajasthan city
-              </label>
-              <select id="calc-city" value={city} onChange={(e) => setCity(e.target.value)}>
-                {cities.map((cName) => {
-                  const mult = rates.cityMultipliers[cName] ?? rates.cityMultipliers.default ?? 1;
-                  return (
-                    <option key={cName} value={cName}>
-                      {cName} {mult !== 1 ? `(${mult.toFixed(2)}x)` : '(1.00x)'}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
             {/* Venue type toggle */}
             <div>
               <span className="mb-1.5 block text-sm font-medium text-wine">Venue type</span>
@@ -387,9 +408,20 @@ export default function BudgetCalculator() {
 
             {/* TOTAL ESTIMATE */}
             <div className="rounded-2xl border border-gold/40 bg-wine p-6 text-cream print:bg-blush print:text-maroon">
-              <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-gold print:text-maroon">
-                TOTAL ESTIMATE
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-gold print:text-maroon">
+                  TOTAL ESTIMATE
+                </p>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Share budget estimate link"
+                  title="Share estimate"
+                  className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-maroon/70 px-2.5 py-1 text-[11px] font-semibold text-gold transition hover:bg-gold hover:text-wine print:hidden"
+                >
+                  <Share2 size={12} /> Share
+                </button>
+              </div>
               <p className="mt-2 font-playfair text-4xl font-bold text-gold sm:text-5xl print:text-maroon">
                 {formatINRCompact(estimate.total)}
               </p>
@@ -408,12 +440,12 @@ export default function BudgetCalculator() {
               >
                 <Sparkles size={16} /> Get a tailored quote
               </Link>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
                   disabled={exporting !== null}
-                  className="btn-outline justify-center py-2.5 text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-outline justify-center py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {exporting === 'pdf' ? (
                     <Loader2 size={15} className="animate-spin" />
@@ -426,7 +458,7 @@ export default function BudgetCalculator() {
                   type="button"
                   onClick={handleDownloadJpeg}
                   disabled={exporting !== null}
-                  className="btn-outline justify-center py-2.5 text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-outline justify-center py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {exporting === 'jpeg' ? (
                     <Loader2 size={15} className="animate-spin" />
@@ -439,9 +471,17 @@ export default function BudgetCalculator() {
                   type="button"
                   onClick={() => window.print()}
                   disabled={exporting !== null}
-                  className="btn-outline justify-center py-2.5 text-xs sm:text-sm disabled:opacity-60"
+                  className="btn-outline justify-center py-2.5 text-xs disabled:opacity-60"
                 >
                   <Printer size={15} /> Print estimate
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  disabled={exporting !== null}
+                  className="btn-outline justify-center py-2.5 text-xs disabled:opacity-60"
+                >
+                  <Share2 size={15} /> Share
                 </button>
               </div>
             </div>
@@ -455,8 +495,7 @@ export default function BudgetCalculator() {
               <div>
                 <h2 className="font-playfair text-2xl text-maroon">Itemised breakdown</h2>
                 <p className="text-xs text-wine/70">
-                  Sorted by cost · {estimate.tier.label} tier in {city} (
-                  {venueType === 'hotel' ? 'Hotel' : 'Royal Heritage'})
+                  Sorted by cost · {estimate.tier.label} tier ({venueTypeLabel})
                 </p>
               </div>
               <span className="rounded-full bg-blush px-3 py-1 text-xs font-semibold text-maroon">
@@ -595,7 +634,7 @@ export default function BudgetCalculator() {
               { label: 'Wedding Tier', value: estimate.tier.label },
               { label: 'Guest Count', value: `${estimate.guests} guests` },
               { label: 'Functions', value: `${estimate.functions} ${estimate.functions === 1 ? 'function' : 'functions'}` },
-              { label: 'City & Style', value: `${city} · ${venueTypeLabel}` },
+              { label: 'Venue Style', value: venueTypeLabel },
             ].map((item) => (
               <div
                 key={item.label}
@@ -691,7 +730,7 @@ export default function BudgetCalculator() {
                 Itemised Cost Breakdown
               </div>
               <div style={{ fontSize: '12px', color: '#7B1E3A', fontWeight: 600 }}>
-                {estimate.tier.rangeLabel} · Base Plate {formatINRFull(estimate.tier.plateRate)}
+                {estimate.tier.rangeLabel}
               </div>
             </div>
 

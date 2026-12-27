@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowRight,
@@ -189,6 +189,7 @@ const FAQS = [
 
 export default function Home() {
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const s = useSettings() || {};
   const { profile, openJourney } = useCustomer();
   const carouselRef = useRef(null);
@@ -258,6 +259,15 @@ export default function Home() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!loading && hash === '#reviews') {
+      const el = document.getElementById('reviews');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }, [loading, hash]);
 
   const firstSlideUrl = heroSlides[0]?.imageUrl
     ? optimizeCloudinaryUrl(heroSlides[0].imageUrl)
@@ -446,29 +456,19 @@ export default function Home() {
               {budgetTiers.map((tier, idx) => (
                 <div
                   key={tier.name || idx}
-                  className={`flex flex-col justify-between rounded-3xl p-7 shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
-                    idx === 1 ? 'border-2 border-gold bg-wine text-cream' : 'border border-gold/25 bg-white text-wine'
-                  }`}
+                  className="flex flex-col justify-between rounded-3xl border border-gold/25 bg-white p-7 text-wine shadow-card transition duration-300 hover:-translate-y-1.5 hover:border-gold hover:shadow-xl"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider ${
-                          idx === 1 ? 'bg-gold text-wine' : 'bg-blush text-maroon'
-                        }`}
-                      >
+                      <span className="rounded-full bg-blush px-3 py-1 text-xs font-semibold uppercase tracking-wider text-maroon">
                         {tier.name}
                       </span>
                       <Crown size={18} className="text-gold" />
                     </div>
-                    <p
-                      className={`mt-5 font-playfair text-3xl font-bold ${
-                        idx === 1 ? 'text-gold' : 'text-maroon'
-                      }`}
-                    >
+                    <p className="mt-5 font-playfair text-3xl font-bold text-maroon">
                       {tier.range}
                     </p>
-                    <div className={`mt-4 space-y-1.5 text-sm ${idx === 1 ? 'text-cream/90' : 'text-wine/80'}`}>
+                    <div className="mt-4 space-y-1.5 text-sm text-wine/80">
                       <p>
                         <strong>Guests:</strong> {tier.guests}
                       </p>
@@ -477,7 +477,7 @@ export default function Home() {
                       </p>
                     </div>
                     {tier.description && (
-                      <p className={`mt-3 text-xs leading-relaxed ${idx === 1 ? 'text-cream/75' : 'text-wine/70'}`}>
+                      <p className="mt-3 text-xs leading-relaxed text-wine/70">
                         {tier.description}
                       </p>
                     )}
@@ -504,8 +504,8 @@ export default function Home() {
                   <p className="text-xs font-medium uppercase tracking-[0.25em] text-gold">INTERACTIVE PLANNER</p>
                   <h3 className="mt-1 font-playfair text-2xl text-maroon">Wedding Budget Calculator</h3>
                   <p className="mt-1 text-sm text-wine/75">
-                    Dial in your guest count, number of functions, Rajasthan city, and Hotel vs Royal Heritage to see
-                    an itemised cost breakdown in seconds.
+                    Dial in your wedding tier, guest count, number of functions, and Hotel vs Royal Heritage to see an
+                    itemised cost breakdown in seconds.
                   </p>
                 </div>
               </div>
@@ -691,7 +691,7 @@ export default function Home() {
 
       {/* 4f. TESTIMONIALS SLIDER */}
       <Reveal>
-        <section className="bg-blush py-16">
+        <section id="reviews" className="scroll-mt-24 bg-blush py-16">
           <div className="mx-auto max-w-4xl px-4 text-center">
             <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">COUPLE STORIES</p>
             <h2 className="mt-2 font-playfair text-3xl text-maroon md:text-4xl">Words from families</h2>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
-import { GitCompare, Heart, Sparkles, X } from 'lucide-react';
+import { GitCompare, Heart, Sparkles, Star, X } from 'lucide-react';
 import api, { mediaUrl, onImgError } from '../api/axios';
 import Spinner from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
@@ -49,6 +49,17 @@ export default function VenueDetail() {
         <div>
           <p className="text-xs uppercase tracking-widest text-gold">{venue.city}</p>
           <h1 className="font-playfair text-4xl text-maroon">{venue.name}</h1>
+          {Number(venue.rating) > 0 && (
+            <Link
+              to="/#reviews"
+              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-blush/80 px-3 py-1 text-xs font-semibold text-wine transition hover:border-gold hover:bg-blush"
+            >
+              <Star size={13} className="fill-[#C9A24B] text-[#C9A24B]" />
+              <span>{Number(venue.rating).toFixed(1)}</span>
+              <span className="text-wine/50">·</span>
+              <span className="text-maroon underline decoration-gold/70 underline-offset-2">Reviews</span>
+            </Link>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link to={quoteHref} className="btn-gold">

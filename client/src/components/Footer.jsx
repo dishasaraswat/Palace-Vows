@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Facebook, Instagram, Mail, MessageCircle, Phone, Sparkles, Youtube } from 'lucide-react';
 import { useCustomer } from '../context/CustomerContext';
 import { useSettings } from '../context/SettingsContext';
@@ -6,6 +6,8 @@ import { useSettings } from '../context/SettingsContext';
 export default function Footer() {
   const s = useSettings() || {};
   const { openJourney } = useCustomer();
+  const { pathname } = useLocation();
+  const hideJourneyBand = pathname === '/plan/budget-calculator';
 
   const waDigits = String(s.whatsapp || '').replace(/\D/g, '');
   const waHref = waDigits
@@ -22,30 +24,31 @@ export default function Footer() {
   ].filter((item) => Boolean(item.href));
 
   return (
-    <footer className="mt-16 pb-20 md:pb-0 print:hidden">
-      {/* Gold Journey Band */}
-      <div
-        className="px-4 py-10 text-wine"
-        style={{ background: 'linear-gradient(135deg, #C9A24B 0%, #E2C275 100%)' }}
-      >
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 text-center md:flex-row md:text-left">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-wine/80">
-              PLAN • CHERISH
-            </p>
-            <h2 className="mt-1 font-playfair text-2xl font-bold text-wine md:text-3xl">
-              Begin planning your royal Rajasthan wedding today
-            </h2>
+    <footer className="mt-16 print:hidden">
+      {!hideJourneyBand && (
+        <div
+          className="px-4 py-10 text-wine"
+          style={{ background: 'linear-gradient(135deg, #C9A24B 0%, #E2C275 100%)' }}
+        >
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 text-center md:flex-row md:text-left">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-wine/80">
+                PLAN • CHERISH
+              </p>
+              <h2 className="mt-1 font-playfair text-2xl font-bold text-wine md:text-3xl">
+                Begin planning your royal Rajasthan wedding today
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => openJourney()}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-wine px-7 py-3.5 text-sm font-semibold text-[#E2C275] shadow-lg transition hover:-translate-y-0.5 hover:bg-maroon"
+            >
+              <Sparkles size={16} /> Start my Wedding Journey
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => openJourney()}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-wine px-7 py-3.5 text-sm font-semibold text-[#E2C275] shadow-lg transition hover:-translate-y-0.5 hover:bg-maroon"
-          >
-            <Sparkles size={16} /> Start my Wedding Journey
-          </button>
         </div>
-      </div>
+      )}
 
       {/* Multi-column Dark Wine Footer */}
       <div className="bg-wine text-cream">

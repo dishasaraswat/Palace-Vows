@@ -13,6 +13,7 @@ import {
   Menu,
   Pencil,
   Sparkles,
+  Star,
   X,
 } from 'lucide-react';
 import { getInitials, useCustomer } from '../context/CustomerContext';
@@ -82,7 +83,7 @@ const DROPDOWN_GROUPS = [
 ];
 
 const underlineClass =
-  'relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-gradient-to-r after:from-[#C9A24B] after:to-[#E2C275] after:transition-transform after:duration-200';
+  'relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-[#C9A24B] after:transition-transform after:duration-200';
 
 function Drop({ group, active, pathname }) {
   const [tapOpen, setTapOpen] = useState(false);
@@ -110,14 +111,14 @@ function Drop({ group, active, pathname }) {
         onClick={() => setTapOpen((v) => !v)}
         className={`flex items-center gap-1 whitespace-nowrap text-sm font-medium transition ${underlineClass} ${
           active
-            ? 'text-[#E2C275] after:scale-x-100'
-            : 'text-cream/95 hover:text-[#E2C275] after:scale-x-0 group-hover:after:scale-x-100'
+            ? 'font-semibold text-[#7B1E3A] after:scale-x-100'
+            : 'text-[#5A1428] hover:text-[#7B1E3A] after:scale-x-0 group-hover:after:scale-x-100'
         }`}
       >
         {group.label}{' '}
         <ChevronDown
           size={14}
-          className={`text-goldLight transition-transform duration-200 group-hover:rotate-180 ${
+          className={`text-[#C9A24B] transition-transform duration-200 group-hover:rotate-180 ${
             tapOpen ? 'rotate-180' : ''
           }`}
         />
@@ -130,7 +131,7 @@ function Drop({ group, active, pathname }) {
             : 'invisible translate-y-2 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100'
         }`}
       >
-        <div className="min-w-[340px] rounded-2xl border border-gold/30 bg-white p-2.5 shadow-xl">
+        <div className="min-w-[340px] rounded-2xl border border-[#C9A24B]/40 bg-[#FFF8F1] p-2.5 shadow-xl">
           {group.items.map((item) => {
             const Icon = item.icon;
             return (
@@ -138,20 +139,20 @@ function Drop({ group, active, pathname }) {
                 key={item.to}
                 to={item.to}
                 onClick={() => setTapOpen(false)}
-                className="flex items-start gap-3 rounded-xl px-3.5 py-2.5 transition hover:bg-blush"
+                className="flex items-start gap-3 rounded-xl px-3.5 py-2.5 transition hover:bg-white"
               >
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blush text-maroon">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FBEFEF] text-[#7B1E3A]">
                   <Icon size={16} />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-maroon">{item.title}</span>
-                  <span className="mt-0.5 block text-xs leading-snug text-wine/65">{item.desc}</span>
+                  <span className="block text-sm font-semibold text-[#5A1428]">{item.title}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-[#5A1428]/70">{item.desc}</span>
                 </span>
               </Link>
             );
           })}
           {group.footerLinks && (
-            <div className="mt-1.5 flex items-center gap-3 border-t border-blush px-3.5 pt-2.5 text-xs font-medium text-maroon">
+            <div className="mt-1.5 flex items-center gap-3 border-t border-[#C9A24B]/25 px-3.5 pt-2.5 text-xs font-medium text-[#5A1428]">
               {group.footerLinks.map((fl) => {
                 const FIcon = fl.icon;
                 return (
@@ -159,9 +160,9 @@ function Drop({ group, active, pathname }) {
                     key={fl.to}
                     to={fl.to}
                     onClick={() => setTapOpen(false)}
-                    className="inline-flex items-center gap-1 rounded-full bg-blush/80 px-2.5 py-1 transition hover:bg-gold/30"
+                    className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[#7B1E3A] shadow-sm transition hover:bg-[#C9A24B]/20"
                   >
-                    <FIcon size={12} /> {fl.label}
+                    <FIcon size={12} className="text-[#C9A24B]" /> {fl.label}
                   </Link>
                 );
               })}
@@ -196,36 +197,44 @@ export default function Navbar() {
     setOpen(false);
   }, [pathname]);
 
-  const solid = !hasHero || scrolled || open;
   const positionClass = hasHero ? 'fixed left-0 right-0 top-0' : 'sticky top-0';
-  const bgClass = solid
-    ? 'bg-wine text-cream shadow-lg border-b border-gold/30'
-    : 'bg-gradient-to-b from-wine/85 via-wine/40 to-transparent text-cream border-b border-transparent';
+  const bgClass = `bg-[#FFF8F1]/95 backdrop-blur-md text-[#5A1428] border-b border-[#C9A24B]/45 ${
+    scrolled || open || !hasHero ? 'shadow-md' : 'shadow-sm'
+  }`;
+
+  const scrollToReviews = () => {
+    setOpen(false);
+    if (pathname === '/') {
+      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const navLinkClass = ({ isActive }) =>
     `whitespace-nowrap text-sm font-medium transition ${underlineClass} ${
       isActive
-        ? 'text-[#E2C275] font-semibold after:scale-x-100'
-        : 'text-cream/95 hover:text-[#E2C275] after:scale-x-0 hover:after:scale-x-100'
+        ? 'font-semibold text-[#7B1E3A] after:scale-x-100'
+        : 'text-[#5A1428] hover:text-[#7B1E3A] after:scale-x-0 hover:after:scale-x-100'
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
     `flex items-start gap-2.5 rounded-xl px-3 py-2 transition ${
-      isActive ? 'bg-maroon text-[#E2C275]' : 'text-cream hover:bg-maroon/60 hover:text-[#E2C275]'
+      isActive
+        ? 'bg-[#FBEFEF] font-semibold text-[#7B1E3A]'
+        : 'text-[#5A1428] hover:bg-[#FBEFEF] hover:text-[#7B1E3A]'
     }`;
 
   return (
     <header className={`${positionClass} z-50 transition-all duration-300 print:hidden ${bgClass}`}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-goldLight/60 bg-maroon font-playfair text-lg font-bold text-[#E2C275] shadow-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+        <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C9A24B] bg-[#5A1428] font-playfair text-base font-bold text-[#E2C275] shadow-sm sm:h-10 sm:w-10 sm:text-lg">
             P
           </span>
           <span>
-            <span className="text-gold-gradient block whitespace-nowrap font-playfair text-lg font-semibold leading-none">
+            <span className="block whitespace-nowrap font-playfair text-base font-semibold leading-none text-[#5A1428] sm:text-lg">
               Palace Vows
             </span>
-            <span className="block whitespace-nowrap text-[11px] tracking-[0.18em] text-[#E2C275]/90">
+            <span className="block whitespace-nowrap text-[10px] font-semibold tracking-[0.14em] text-[#9A7426] sm:text-[11px] sm:tracking-[0.18em]">
               PLAN • CHERISH
             </span>
           </span>
@@ -245,15 +254,27 @@ export default function Navbar() {
           </NavLink>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Link
+            to="/#reviews"
+            onClick={scrollToReviews}
+            className="inline-flex items-center gap-1 rounded-full p-1.5 text-xs font-semibold text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A] sm:px-2.5 sm:py-2"
+            aria-label="Reviews"
+            title="Couple Reviews"
+          >
+            <Star size={18} className="fill-[#C9A24B] text-[#C9A24B]" />
+            <span className="hidden lg:inline">Reviews</span>
+          </Link>
+
           <Link
             to="/wishlist"
-            className="relative rounded-full p-2 text-[#E2C275] transition hover:bg-maroon/70 hover:text-cream"
+            className="relative rounded-full p-1.5 text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A] sm:p-2"
             aria-label="Wishlist"
+            title="Saved Venues"
           >
-            <Heart size={20} />
+            <Heart size={20} className="text-[#7B1E3A]" />
             {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] px-1 text-[10px] font-bold text-wine">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] px-1 text-[10px] font-bold text-[#5A1428]">
                 {count}
               </span>
             )}
@@ -264,19 +285,19 @@ export default function Navbar() {
               type="button"
               onClick={openProfileEdit}
               aria-label="Edit my profile"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-goldLight/60 bg-maroon/80 py-1 pl-1 pr-2 text-xs font-medium text-cream shadow-sm transition hover:border-goldLight hover:bg-maroon sm:gap-2 sm:pr-3"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#C9A24B]/70 bg-white py-0.5 pl-0.5 pr-1.5 text-xs font-medium text-[#5A1428] shadow-sm transition hover:border-[#C9A24B] hover:bg-[#FBEFEF] sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] text-[11px] font-bold text-wine">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] text-[10px] font-bold text-[#5A1428] sm:h-7 sm:w-7 sm:text-[11px]">
                 {getInitials(profile.name)}
               </span>
-              <span className="hidden max-w-[110px] truncate text-[#E2C275] sm:inline">{profile.name}</span>
-              <Pencil size={12} className="shrink-0 text-[#E2C275]" />
+              <span className="hidden max-w-[110px] truncate text-[#5A1428] sm:inline">{profile.name}</span>
+              <Pencil size={11} className="shrink-0 text-[#C9A24B] sm:h-3 sm:w-3" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => openJourney()}
-              className="btn-gold hidden whitespace-nowrap px-4 py-2 text-xs sm:inline-flex"
+              className="btn-gold hidden whitespace-nowrap px-4 py-2 text-xs text-[#5A1428] sm:inline-flex"
             >
               <Sparkles size={14} /> Start my Wedding Journey
             </button>
@@ -284,7 +305,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="rounded-full p-2 text-[#E2C275] transition hover:bg-maroon/70 hover:text-cream md:hidden"
+            className="rounded-full p-1.5 text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A] sm:p-2 md:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label="Menu"
           >
@@ -294,21 +315,21 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div className="max-h-[82vh] space-y-2 overflow-y-auto border-t border-gold/30 bg-wine px-4 py-4 text-cream md:hidden">
+        <div className="max-h-[82vh] space-y-2 overflow-y-auto border-t border-[#C9A24B]/35 bg-[#FFF8F1] px-4 py-4 text-[#5A1428] shadow-lg md:hidden">
           {DROPDOWN_GROUPS.map((group) => {
             const isOpen = mobileGroup === group.key;
             return (
-              <div key={group.key} className="rounded-xl bg-maroon/40">
+              <div key={group.key} className="rounded-xl border border-[#C9A24B]/25 bg-white">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setMobileGroup(isOpen ? '' : group.key)}
-                  className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-widest text-[#E2C275]"
+                  className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-widest text-[#7B1E3A]"
                 >
                   <span>{group.label}</span>
                   <ChevronDown
                     size={15}
-                    className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                    className={`text-[#C9A24B] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
                 {isOpen && (
@@ -317,10 +338,10 @@ export default function Navbar() {
                       const Icon = item.icon;
                       return (
                         <NavLink key={item.to} to={item.to} className={mobileLinkClass}>
-                          <Icon size={16} className="mt-0.5 shrink-0 text-[#E2C275]" />
+                          <Icon size={16} className="mt-0.5 shrink-0 text-[#C9A24B]" />
                           <span>
                             <span className="block text-sm font-medium">{item.title}</span>
-                            <span className="block text-[11px] text-cream/70">{item.desc}</span>
+                            <span className="block text-[11px] text-[#5A1428]/70">{item.desc}</span>
                           </span>
                         </NavLink>
                       );
@@ -332,7 +353,7 @@ export default function Navbar() {
                             key={fl.to}
                             to={fl.to}
                             onClick={() => setOpen(false)}
-                            className="rounded-full border border-gold/50 px-3 py-1 text-xs text-[#E2C275] hover:bg-maroon"
+                            className="rounded-full border border-[#C9A24B]/50 bg-[#FFF8F1] px-3 py-1 text-xs font-medium text-[#7B1E3A] hover:bg-[#FBEFEF]"
                           >
                             {fl.label}
                           </Link>
@@ -345,7 +366,15 @@ export default function Navbar() {
             );
           })}
 
-          <div className="space-y-1 border-t border-gold/25 pt-2">
+          <div className="space-y-1 rounded-xl border border-[#C9A24B]/25 bg-white p-2">
+            <Link
+              to="/#reviews"
+              onClick={scrollToReviews}
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A]"
+            >
+              <Star size={16} className="fill-[#C9A24B] text-[#C9A24B]" />
+              <span>Reviews</span>
+            </Link>
             <NavLink to="/about-us" className={mobileLinkClass}>
               <span className="text-sm font-medium">About Us</span>
             </NavLink>
@@ -360,16 +389,16 @@ export default function Navbar() {
                   setOpen(false);
                   openProfileEdit();
                 }}
-                className="mt-1 flex w-full items-center justify-between rounded-xl border border-gold/40 bg-maroon/40 px-3 py-2 text-left text-xs text-cream"
+                className="mt-1 flex w-full items-center justify-between rounded-xl border border-[#C9A24B]/40 bg-[#FFF8F1] px-3 py-2 text-left text-xs text-[#5A1428]"
               >
                 <span className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] text-[10px] font-bold text-wine">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] text-[10px] font-bold text-[#5A1428]">
                     {getInitials(profile.name)}
                   </span>
                   <span>{profile.name}</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[#E2C275]">
-                  <Pencil size={12} /> Edit Profile
+                <span className="inline-flex items-center gap-1 font-medium text-[#7B1E3A]">
+                  <Pencil size={12} className="text-[#C9A24B]" /> Edit Profile
                 </span>
               </button>
             )}
@@ -380,7 +409,7 @@ export default function Navbar() {
                 setOpen(false);
                 openJourney();
               }}
-              className="btn-gold mt-2 w-full py-2.5 text-center text-xs"
+              className="btn-gold mt-2 w-full py-2.5 text-center text-xs text-[#5A1428]"
             >
               <Sparkles size={14} /> Start my Wedding Journey
             </button>

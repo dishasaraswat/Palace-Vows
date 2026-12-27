@@ -1,11 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Heart, MapPin, Sparkles } from 'lucide-react';
+import { MapPin, Sparkles } from 'lucide-react';
 import LazyImage from './LazyImage';
-import { useWishlist } from '../context/WishlistContext';
 
 export default function VendorCard({ vendor }) {
-  const { hasVendor, toggleVendor } = useWishlist();
-  const loved = hasVendor(vendor._id);
   return (
     <article className="card group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl">
       <div className="relative h-52 overflow-hidden">
@@ -24,14 +21,6 @@ export default function VendorCard({ vendor }) {
             {vendor.category === 'photographer' ? 'Photographer' : 'Wedding Favor'}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => toggleVendor(vendor._id)}
-          className="absolute right-3 top-3 rounded-full bg-white/90 p-2 shadow-sm transition hover:scale-110"
-          aria-label="Wishlist vendor"
-        >
-          <Heart size={16} className={loved ? 'fill-maroon text-maroon' : 'text-maroon'} />
-        </button>
       </div>
       <div className="space-y-2 p-5">
         <Link to={`/vendors/${vendor.slug}`} className="block truncate font-playfair text-xl font-semibold text-maroon hover:underline">
