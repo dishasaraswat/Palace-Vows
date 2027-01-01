@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Loader2, Send, Sparkles, UserRound, X } from 'lucide-react';
 import api from '../api/axios';
 import { useCustomer } from '../context/CustomerContext';
+import { validateContactFields } from '../utils/formValidation';
 
 const BUDGET_OPTIONS = [
   'Boutique (₹18L – ₹32L)',
@@ -15,6 +16,7 @@ function JourneyModal() {
   const { profile, saveProfile, journeyOpen, journeyPrefill, closeJourney } = useCustomer();
   const [cities, setCities] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState({});
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -32,6 +34,7 @@ function JourneyModal() {
       .get('/cities')
       .then((r) => setCities(Array.isArray(r.data) ? r.data : []))
       .catch(() => {});
+    setErrors({});
     setForm({
       name: profile?.name || '',
       phone: profile?.phone || '',
@@ -46,24 +49,22 @@ function JourneyModal() {
 
   if (!journeyOpen) return null;
 
+  const updateField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
-    const name = form.name.trim();
-    const phone = form.phone.trim();
-    const email = form.email.trim();
-    if (!name) {
-      toast.error('Please enter your name');
-      return;
-    }
-    if (!phone || phone.replace(/\D/g, '').length < 7) {
-      toast.error('Please enter a valid phone number');
-      return;
-    }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error('Please enter a valid email address');
+    const fieldErrors = validateContactFields(form);
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(fieldErrors);
       return;
     }
 
+    const name = form.name.trim();
+    const phone = form.phone.trim();
+    const email = form.email.trim();
     setBusy(true);
     try {
       await api.post('/enquiries', {
@@ -83,6 +84,7 @@ function JourneyModal() {
       toast.success('Wedding journey started! Our Jaipur planner will reach out soon.');
       closeJourney();
     } catch (err) {
+      if (err.response?.data?.errors) setErrors(err.response.data.errors);
       toast.error(err.response?.data?.message || 'Could not submit your wedding journey');
     } finally {
       setBusy(false);
@@ -122,35 +124,49 @@ function JourneyModal() {
 
         <form noValidate onSubmit={onSubmit} className="mt-5 grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-wine/75">Full Name *</label>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Full Name <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
               required
               placeholder="Your name"
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => updateField('name', e.target.value)}
+              className={errors.name ? 'border-red-500' : ''}
             />
+            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-wine/75">Phone / WhatsApp *</label>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Phone / WhatsApp <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
               required
-              placeholder="+91 98765 43210"
+              type="tel"
+              placeholder="10-digit phone (e.g. 9876543210)"
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => updateField('phone', e.target.value)}
+              className={errors.phone ? 'border-red-500' : ''}
             />
+            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-wine/75">Email</label>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Email <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
+              required
               type="email"
               placeholder="you@example.com"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => updateField('email', e.target.value)}
+              className={errors.email ? 'border-red-500' : ''}
             />
+            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-wine/75">Preferred City</label>
-            <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+            <select value={form.city} onChange={(e) => updateField('city', e.target.value)}>
               <option value="">Any Rajasthan City</option>
               {cities.map((c) => (
                 <option key={c._id} value={c.name}>
@@ -164,7 +180,7 @@ function JourneyModal() {
             <input
               placeholder="e.g. Nov 2026 or 14 Dec 2026"
               value={form.month}
-              onChange={(e) => setForm({ ...form, month: e.target.value })}
+              onChange={(e) => updateField('month', e.target.value)}
             />
           </div>
           <div>
@@ -174,12 +190,12 @@ function JourneyModal() {
               min="1"
               placeholder="e.g. 250"
               value={form.guests}
-              onChange={(e) => setForm({ ...form, guests: e.target.value })}
+              onChange={(e) => updateField('guests', e.target.value)}
             />
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-wine/75">Wedding Budget</label>
-            <select value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })}>
+            <select value={form.budget} onChange={(e) => updateField('budget', e.target.value)}>
               <option value="">Select estimated budget</option>
               {form.budget && !BUDGET_OPTIONS.includes(form.budget) && (
                 <option value={form.budget}>{form.budget}</option>
@@ -197,7 +213,7 @@ function JourneyModal() {
               rows={3}
               placeholder="Courtyard pheras, lakeside sangeet, room count..."
               value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              onChange={(e) => updateField('message', e.target.value)}
             />
           </div>
           <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
@@ -222,9 +238,11 @@ function JourneyModal() {
 function EditProfileModal() {
   const { profile, saveProfile, profileEditOpen, closeProfileEdit } = useCustomer();
   const [form, setForm] = useState({ name: '', phone: '', email: '' });
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (!profileEditOpen) return;
+    setErrors({});
     setForm({
       name: profile?.name || '',
       phone: profile?.phone || '',
@@ -234,24 +252,23 @@ function EditProfileModal() {
 
   if (!profileEditOpen) return null;
 
+  const updateField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
+  };
+
   const onSave = (e) => {
     e.preventDefault();
-    const name = form.name.trim();
-    const phone = form.phone.trim();
-    const email = form.email.trim();
-    if (!name) {
-      toast.error('Name is required');
+    const fieldErrors = validateContactFields(form);
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(fieldErrors);
       return;
     }
-    if (phone && phone.replace(/\D/g, '').length < 7) {
-      toast.error('Please enter a valid phone number');
-      return;
-    }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error('Please enter a valid email address');
-      return;
-    }
-    saveProfile({ name, phone, email });
+    saveProfile({
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+    });
     toast.success('Profile updated');
     closeProfileEdit();
   };
@@ -284,36 +301,51 @@ function EditProfileModal() {
 
         <form noValidate onSubmit={onSave} className="mt-4 space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-wine/75">Full Name *</label>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Full Name <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
               required
               placeholder="Your name"
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => updateField('name', e.target.value)}
+              className={errors.name ? 'border-red-500' : ''}
             />
+            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-wine/75">Phone / WhatsApp</label>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Phone / WhatsApp <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
-              placeholder="+91 98765 43210"
+              required
+              type="tel"
+              placeholder="10-digit phone (e.g. 9876543210)"
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => updateField('phone', e.target.value)}
+              className={errors.phone ? 'border-red-500' : ''}
             />
+            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-wine/75">Email</label>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Email <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
+              required
               type="email"
               placeholder="you@example.com"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => updateField('email', e.target.value)}
+              className={errors.email ? 'border-red-500' : ''}
             />
+            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={closeProfileEdit} className="btn-outline">
               Cancel
             </button>
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-gold">
               Save Profile
             </button>
           </div>

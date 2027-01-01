@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { FALLBACK_IMAGE, SVG_FALLBACK, mediaUrl } from '../api/axios';
 
-export default function LazyImage({ src, alt, className = '' }) {
-  const [url, setUrl] = useState(mediaUrl(src));
+export default function LazyImage({ src, alt, className = '', width = 1200 }) {
+  const [url, setUrl] = useState(mediaUrl(src, width));
 
   useEffect(() => {
-    setUrl(mediaUrl(src));
-  }, [src]);
+    setUrl(mediaUrl(src, width));
+  }, [src, width]);
 
   const handleError = () => {
     if (url === SVG_FALLBACK) return;

@@ -4,9 +4,38 @@ const asyncHandler = require('../utils/asyncHandler');
 const { uniqueSlug } = require('../utils/slugify');
 const { paginate, paged } = require('../utils/paginate');
 const { uploadBuffer } = require('../utils/upload');
+const { isValidHttpUrl, validateLeadContact } = require('../utils/validators');
 
 const create = asyncHandler(async (req, res) => {
-  const data = { ...req.body, user: req.user?._id, status: 'pending' };
+  const { businessName, owner, phone, email, city, portfolioLink } = req.body;
+  const check = validateLeadContact({ name: owner, phone, email });
+  const errors = {};
+  if (!String(businessName || '').trim()) errors.businessName = 'Business name is required';
+  if (check.errors.name) errors.owner = 'Owner name is required';
+  if (check.errors.phone) errors.phone = check.errors.phone;
+  if (check.errors.email) errors.email = check.errors.email;
+  if (!String(city || '').trim()) errors.city = 'City is required';
+  if (String(portfolioLink || '').trim() && !isValidHttpUrl(portfolioLink)) {
+    errors.portfolioLink = 'Portfolio link must be a valid URL starting with http:// or https://';
+  }
+  const keys = Object.keys(errors);
+  if (keys.length > 0) {
+    const err = new Error(errors[keys[0]]);
+    err.statusCode = 400;
+    err.errors = errors;
+    throw err;
+  }
+
+  const data = {
+    ...req.body,
+    businessName: String(businessName).trim(),
+    owner: String(owner).trim(),
+    phone: String(phone).trim(),
+    email: String(email).trim(),
+    city: String(city).trim(),
+    user: req.user?._id,
+    status: 'pending',
+  };
   if (req.file) data.image = await uploadBuffer(req.file);
   const app = await VendorApplication.create(data);
   res.status(201).json(app);

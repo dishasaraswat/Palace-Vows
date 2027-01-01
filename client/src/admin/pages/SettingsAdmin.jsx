@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import api, { mediaUrl, onImgError } from '../../api/axios';
 import Spinner from '../../components/Spinner';
 import { DEFAULT_CALCULATOR_RATES } from '../../utils/budgetCalculator';
+import { isValidHttpUrl, isValidWhatsAppValue } from '../../utils/formValidation';
 
 const DEFAULT_TIERS = [
   {
@@ -130,10 +131,15 @@ export default function SettingsAdmin() {
       ['Map Embed URL', form.mapEmbed.trim()],
     ];
     for (const [label, val] of urlFields) {
-      if (val && !/^https?:\/\/.+/i.test(val)) {
-        toast.error(`${label} must start with http:// or https://`);
+      if (val && !isValidHttpUrl(val)) {
+        toast.error(`${label} must be a valid http:// or https:// URL`);
         return;
       }
+    }
+    const rawWa = form.whatsapp.trim();
+    if (rawWa && !isValidWhatsAppValue(rawWa)) {
+      toast.error('WhatsApp must be a valid https://wa.me/<number> URL or 10-15 digit phone number');
+      return;
     }
     const gForm = form.googleFormUrl.trim();
     if (gForm && !/^https:\/\/docs\.google\.com\/forms(\/|$)/i.test(gForm)) {
@@ -289,50 +295,57 @@ export default function SettingsAdmin() {
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-medium text-wine/70">
-            WhatsApp number (digits with country code, e.g. 919876543210)
-          </label>
-          <input
-            placeholder="919876543210"
-            value={form.whatsapp}
-            onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-          />
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="space-y-3 rounded-2xl border border-gold/30 bg-blush/40 p-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-wine/70">Instagram URL</label>
-            <input
-              type="url"
-              placeholder="https://instagram.com/..."
-              value={form.socials.instagram}
-              onChange={(e) =>
-                setForm({ ...form, socials: { ...form.socials, instagram: e.target.value } })
-              }
-            />
+            <h2 className="font-playfair text-lg text-maroon">Social Media &amp; WhatsApp Links</h2>
+            <p className="text-xs text-wine/70">
+              Shown in Footer, Contact page, and About Us page. Leave a field blank to hide that icon.
+            </p>
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-wine/70">Facebook URL</label>
-            <input
-              type="url"
-              placeholder="https://facebook.com/..."
-              value={form.socials.facebook}
-              onChange={(e) =>
-                setForm({ ...form, socials: { ...form.socials, facebook: e.target.value } })
-              }
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-wine/70">YouTube URL</label>
-            <input
-              type="url"
-              placeholder="https://youtube.com/..."
-              value={form.socials.youtube}
-              onChange={(e) =>
-                setForm({ ...form, socials: { ...form.socials, youtube: e.target.value } })
-              }
-            />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-wine/70">
+                WhatsApp Link (wa.me format or country-code digits)
+              </label>
+              <input
+                placeholder="https://wa.me/919876543210"
+                value={form.whatsapp}
+                onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-wine/70">Instagram URL</label>
+              <input
+                type="url"
+                placeholder="https://instagram.com/palacevows"
+                value={form.socials.instagram}
+                onChange={(e) =>
+                  setForm({ ...form, socials: { ...form.socials, instagram: e.target.value } })
+                }
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-wine/70">Facebook URL</label>
+              <input
+                type="url"
+                placeholder="https://facebook.com/palacevows"
+                value={form.socials.facebook}
+                onChange={(e) =>
+                  setForm({ ...form, socials: { ...form.socials, facebook: e.target.value } })
+                }
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-wine/70">YouTube URL</label>
+              <input
+                type="url"
+                placeholder="https://youtube.com/@palacevows"
+                value={form.socials.youtube}
+                onChange={(e) =>
+                  setForm({ ...form, socials: { ...form.socials, youtube: e.target.value } })
+                }
+              />
+            </div>
           </div>
         </div>
 

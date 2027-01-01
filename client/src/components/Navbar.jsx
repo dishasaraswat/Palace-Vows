@@ -13,11 +13,9 @@ import {
   Menu,
   Pencil,
   Sparkles,
-  Star,
   X,
 } from 'lucide-react';
 import { getInitials, useCustomer } from '../context/CustomerContext';
-import { useWishlist } from '../context/WishlistContext';
 
 const HERO_ROUTES = new Set(['/', '/about', '/about-us']);
 
@@ -176,7 +174,6 @@ function Drop({ group, active, pathname }) {
 
 export default function Navbar() {
   const { profile, openJourney, openProfileEdit } = useCustomer();
-  const { count } = useWishlist();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState('venue');
@@ -201,13 +198,6 @@ export default function Navbar() {
   const bgClass = `bg-[#FFF8F1]/95 backdrop-blur-md text-[#5A1428] border-b border-[#C9A24B]/45 ${
     scrolled || open || !hasHero ? 'shadow-md' : 'shadow-sm'
   }`;
-
-  const scrollToReviews = () => {
-    setOpen(false);
-    if (pathname === '/') {
-      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
 
   const navLinkClass = ({ isActive }) =>
     `whitespace-nowrap text-sm font-medium transition ${underlineClass} ${
@@ -256,28 +246,12 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
-            to="/#reviews"
-            onClick={scrollToReviews}
-            className="inline-flex items-center gap-1 rounded-full p-1.5 text-xs font-semibold text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A] sm:px-2.5 sm:py-2"
-            aria-label="Reviews"
-            title="Couple Reviews"
-          >
-            <Star size={18} className="fill-[#C9A24B] text-[#C9A24B]" />
-            <span className="hidden lg:inline">Reviews</span>
-          </Link>
-
-          <Link
             to="/wishlist"
-            className="relative rounded-full p-1.5 text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A] sm:p-2"
+            className="rounded-full p-1.5 text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A] sm:p-2"
             aria-label="Wishlist"
             title="Saved Venues"
           >
             <Heart size={20} className="text-[#7B1E3A]" />
-            {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] px-1 text-[10px] font-bold text-[#5A1428]">
-                {count}
-              </span>
-            )}
           </Link>
 
           {profile ? (
@@ -285,12 +259,18 @@ export default function Navbar() {
               type="button"
               onClick={openProfileEdit}
               aria-label="Edit my profile"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#C9A24B]/70 bg-white py-0.5 pl-0.5 pr-1.5 text-xs font-medium text-[#5A1428] shadow-sm transition hover:border-[#C9A24B] hover:bg-[#FBEFEF] sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3"
+              title={`${profile.name}${profile.email ? ` (${profile.email})` : ''}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#C9A24B]/70 bg-white py-0.5 pl-0.5 pr-2 text-xs font-medium text-[#5A1428] shadow-sm transition hover:border-[#C9A24B] hover:bg-[#FBEFEF] sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3"
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] text-[10px] font-bold text-[#5A1428] sm:h-7 sm:w-7 sm:text-[11px]">
                 {getInitials(profile.name)}
               </span>
-              <span className="hidden max-w-[110px] truncate text-[#5A1428] sm:inline">{profile.name}</span>
+              <span className="hidden max-w-[140px] text-left leading-tight sm:block">
+                <span className="block truncate font-semibold text-[#5A1428]">{profile.name}</span>
+                {profile.email && (
+                  <span className="block truncate text-[10px] font-normal text-[#5A1428]/70">{profile.email}</span>
+                )}
+              </span>
               <Pencil size={11} className="shrink-0 text-[#C9A24B] sm:h-3 sm:w-3" />
             </button>
           ) : (
@@ -367,14 +347,6 @@ export default function Navbar() {
           })}
 
           <div className="space-y-1 rounded-xl border border-[#C9A24B]/25 bg-white p-2">
-            <Link
-              to="/#reviews"
-              onClick={scrollToReviews}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#5A1428] transition hover:bg-[#FBEFEF] hover:text-[#7B1E3A]"
-            >
-              <Star size={16} className="fill-[#C9A24B] text-[#C9A24B]" />
-              <span>Reviews</span>
-            </Link>
             <NavLink to="/about-us" className={mobileLinkClass}>
               <span className="text-sm font-medium">About Us</span>
             </NavLink>
@@ -389,15 +361,20 @@ export default function Navbar() {
                   setOpen(false);
                   openProfileEdit();
                 }}
-                className="mt-1 flex w-full items-center justify-between rounded-xl border border-[#C9A24B]/40 bg-[#FFF8F1] px-3 py-2 text-left text-xs text-[#5A1428]"
+                className="mt-1 flex w-full items-center justify-between gap-2 rounded-xl border border-[#C9A24B]/40 bg-[#FFF8F1] px-3 py-2 text-left text-xs text-[#5A1428]"
               >
-                <span className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] text-[10px] font-bold text-[#5A1428]">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A24B] to-[#E2C275] text-[10px] font-bold text-[#5A1428]">
                     {getInitials(profile.name)}
                   </span>
-                  <span>{profile.name}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{profile.name}</span>
+                    {profile.email && (
+                      <span className="block truncate text-[11px] text-[#5A1428]/70">{profile.email}</span>
+                    )}
+                  </span>
                 </span>
-                <span className="inline-flex items-center gap-1 font-medium text-[#7B1E3A]">
+                <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[#7B1E3A]">
                   <Pencil size={12} className="text-[#C9A24B]" /> Edit Profile
                 </span>
               </button>

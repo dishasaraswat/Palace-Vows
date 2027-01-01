@@ -32,11 +32,21 @@ export const FALLBACK_IMAGE =
 export const SVG_FALLBACK =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23FBEFEF'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%237B1E3A' font-family='serif' font-size='18'%3EPalace Vows%3C/text%3E%3C/svg%3E";
 
-export function mediaUrl(url) {
+export function mediaUrl(url, width = 1200) {
   if (!url) {
     return FALLBACK_IMAGE;
   }
-  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  if (url.startsWith('data:')) return url;
+  if (url.startsWith('http')) {
+    if (url.includes('res.cloudinary.com') && url.includes('/image/upload/')) {
+      const [prefix, rest] = url.split('/image/upload/');
+      if (rest && !/^(w_|q_|f_|c_)/.test(rest)) {
+        const safeW = Number(width) > 0 ? Math.round(Number(width)) : 1200;
+        return `${prefix}/image/upload/f_auto,q_auto,w_${safeW},c_limit/${rest}`;
+      }
+    }
+    return url;
+  }
   const base = (import.meta.env.VITE_API_URL || '/api').replace(/\/api\/?$/, '');
   return `${base}${url}`;
 }

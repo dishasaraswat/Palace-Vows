@@ -204,6 +204,30 @@ export default function VenuesAdmin() {
     }
   };
 
+  const applyReorder = async (venueId, body, toastLabel) => {
+    try {
+      const res = await api.patch(`/venues/admin/${venueId}/images/reorder`, body);
+      setEditingImages(res.data?.images || []);
+      toast.success(toastLabel);
+      load();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update image order');
+    }
+  };
+
+  const moveImage = (idx, dir) => {
+    const target = idx + dir;
+    if (target < 0 || target >= editingImages.length) return;
+    const next = [...editingImages];
+    const [picked] = next.splice(idx, 1);
+    next.splice(target, 0, picked);
+    applyReorder(
+      editing,
+      { imageIds: next.map((x) => x._id) },
+      target === 0 ? 'Cover image updated' : 'Image order updated'
+    );
+  };
+
   const cityOptions =
     form.city && !cities.some((c) => c.name === form.city)
       ? [{ _id: 'current-city', name: form.city }, ...cities]
@@ -274,11 +298,11 @@ export default function VenuesAdmin() {
                 <tr key={v._id} className="border-t align-top">
                   <td className="py-3 pr-3">
                     <p className="font-medium text-maroon">{v.name}</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {(v.images || []).slice(0, 4).map((img) => (
-                        <div key={img._id} className="relative">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {(v.images || []).slice(0, 4).map((img, i) => (
+                        <div key={img._id || i} className="relative">
                           <img
-                            src={mediaUrl(img.url)}
+                            src={mediaUrl(img.url, 200)}
                             alt={v.name}
                             onError={onImgError}
                             className="h-11 w-11 rounded object-cover"
@@ -294,6 +318,11 @@ export default function VenuesAdmin() {
                           </button>
                         </div>
                       ))}
+                      {(v.images || []).length > 4 && (
+                        <span className="rounded-full bg-blush px-2 py-0.5 text-[11px] font-medium text-maroon">
+                          +{v.images.length - 4} more
+                        </span>
+                      )}
                     </div>
                   </td>
                   <td className="py-3 pr-3">{v.city}</td>
@@ -461,24 +490,72 @@ export default function VenuesAdmin() {
 
               {editing && editingImages.length > 0 && (
                 <div className="md:col-span-2">
-                  <p className="mb-2 text-xs font-medium text-wine/70">Current images (click × to delete)</p>
-                  <div className="flex flex-wrap gap-2">
-                    {editingImages.map((img) => (
-                      <div key={img._id} className="relative">
-                        <img
-                          src={mediaUrl(img.url)}
-                          alt=""
-                          onError={onImgError}
-                          className="h-16 w-16 rounded-lg object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setImgDel({ venueId: editing, imageId: img._id })}
-                          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-maroon text-xs text-cream hover:bg-wine"
-                          title="Delete image"
-                        >
-                          ×
-                        </button>
+                  <p className="mb-2 text-xs font-medium text-wine/70">
+                    Current images ({editingImages.length}) · Reorder, Set Cover, or click × to delete
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {editingImages.map((img, idx) => (
+                      <div
+                        key={img._id}
+                        className={`relative rounded-xl border p-1.5 ${
+                          idx === 0 ? 'border-gold bg-blush/50' : 'border-blush bg-cream/40'
+                        }`}
+                      >
+                        <div className="relative">
+                          <img
+                            src={mediaUrl(img.url, 300)}
+                            alt=""
+                            onError={onImgError}
+                            className="h-20 w-full rounded-lg object-cover"
+                          />
+                          {idx === 0 && (
+                            <span className="absolute left-1 top-1 rounded bg-gold px-1.5 py-0.5 text-[10px] font-bold text-wine">
+                              Cover
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setImgDel({ venueId: editing, imageId: img._id })}
+                            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-maroon text-xs text-cream shadow hover:bg-wine"
+                            title="Delete image"
+                            aria-label="Delete image"
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px]">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveImage(idx, -1)}
+                            className="rounded border border-gold/40 px-1.5 py-0.5 text-wine hover:bg-blush disabled:opacity-35"
+                            title="Move earlier"
+                          >
+                            ←
+                          </button>
+                          {idx > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                applyReorder(editing, { coverImageId: img._id }, 'Cover image updated')
+                              }
+                              className="rounded bg-maroon/10 px-1.5 py-0.5 font-medium text-maroon hover:bg-gold/30"
+                            >
+                              Set Cover
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-semibold text-maroon">Primary</span>
+                          )}
+                          <button
+                            type="button"
+                            disabled={idx === editingImages.length - 1}
+                            onClick={() => moveImage(idx, 1)}
+                            className="rounded border border-gold/40 px-1.5 py-0.5 text-wine hover:bg-blush disabled:opacity-35"
+                            title="Move later"
+                          >
+                            →
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>

@@ -2,16 +2,17 @@ import { Link, useLocation } from 'react-router-dom';
 import { GitCompare, MessageCircle, X } from 'lucide-react';
 import { useCompare } from '../context/CompareContext';
 import { useSettings } from '../context/SettingsContext';
+import { buildWhatsAppHref } from '../utils/formValidation';
 
 export default function FloatingActions() {
   const s = useSettings() || {};
   const { ids: compareIds, clear: clearCompare } = useCompare();
   const { pathname } = useLocation();
 
-  const waDigits = String(s.whatsapp || '919876543210').replace(/\D/g, '') || '919876543210';
-  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+  const waHref = buildWhatsAppHref(
+    s.whatsapp || 'https://wa.me/919876543210',
     'Hello Palace Vows, I would like help finding a wedding venue in Rajasthan.'
-  )}`;
+  );
 
   const showCompareBar = compareIds.length > 0 && pathname !== '/compare';
 
@@ -43,7 +44,7 @@ export default function FloatingActions() {
       <a
         href={waHref}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
         className="fixed bottom-5 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-xl transition duration-300 hover:-translate-y-0.5 hover:bg-[#1ebe5d] md:bottom-6 md:right-6"
       >

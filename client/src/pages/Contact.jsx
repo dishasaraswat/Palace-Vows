@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import toast from 'react-hot-toast';
-import { Facebook, Instagram, Loader2, Mail, MessageCircle, Phone, Send, Youtube } from 'lucide-react';
+import { Loader2, Mail, MessageCircle, Phone, Send } from 'lucide-react';
 import api from '../api/axios';
+import SocialLinks from '../components/SocialLinks';
 import { useCustomer } from '../context/CustomerContext';
 import { useSettings } from '../context/SettingsContext';
+import { buildWhatsAppHref, validateContactFields } from '../utils/formValidation';
 
 export default function Contact() {
   const s = useSettings() || {};
-  const { profile } = useCustomer();
+  const { profile, saveProfile } = useCustomer();
   const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState({});
   const [form, setForm] = useState({
     name: profile?.name || '',
     email: profile?.email || '',
@@ -18,18 +21,26 @@ export default function Contact() {
     message: '',
   });
 
+  useEffect(() => {
+    if (!profile) return;
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name || profile.name || '',
+      email: prev.email || profile.email || '',
+      phone: prev.phone || profile.phone || '',
+    }));
+  }, [profile]);
+
+  const updateField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) {
-      toast.error('Please enter your name');
-      return;
-    }
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      toast.error('Please enter a valid email address');
-      return;
-    }
-    if (!form.message.trim()) {
-      toast.error('Please enter your message');
+    const fieldErrors = validateContactFields(form, { requireMessage: true });
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(fieldErrors);
       return;
     }
     setBusy(true);
@@ -41,24 +52,24 @@ export default function Contact() {
         subject: form.subject.trim(),
         message: form.message.trim(),
       });
+      saveProfile({ name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim() });
       toast.success('Message sent');
       setForm((prev) => ({ ...prev, subject: '', message: '' }));
     } catch (err) {
+      if (err.response?.data?.errors) setErrors(err.response.data.errors);
       toast.error(err.response?.data?.message || 'Could not send');
     } finally {
       setBusy(false);
     }
   };
 
-  const waDigits = String(s.whatsapp || '').replace(/\D/g, '');
-  const waHref = waDigits ? `https://wa.me/${waDigits}` : '';
-
-  const socialButtons = [
-    { key: 'instagram', href: s.socials?.instagram, label: 'Instagram', icon: Instagram },
-    { key: 'facebook', href: s.socials?.facebook, label: 'Facebook', icon: Facebook },
-    { key: 'youtube', href: s.socials?.youtube, label: 'YouTube', icon: Youtube },
-    { key: 'whatsapp', href: waHref, label: 'WhatsApp', icon: MessageCircle },
-  ].filter((item) => Boolean(item.href));
+  const waHref = buildWhatsAppHref(s.whatsapp);
+  const hasAnySocial = Boolean(
+    String(s.socials?.instagram || '').trim() ||
+      String(s.socials?.facebook || '').trim() ||
+      String(s.socials?.youtube || '').trim() ||
+      waHref
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -69,36 +80,69 @@ export default function Contact() {
       <h1 className="mt-2 font-playfair text-4xl text-maroon">Contact us</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
         <form noValidate onSubmit={onSubmit} className="space-y-3 rounded-3xl bg-white p-6 shadow-card sm:p-8">
-          <input
-            required
-            placeholder="Name *"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-          <input
-            required
-            type="email"
-            placeholder="Email *"
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-          />
-          <input
-            placeholder="Phone"
-            value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          />
-          <input
-            placeholder="Subject"
-            value={form.subject}
-            onChange={(e) => setForm({ ...form, subject: e.target.value })}
-          />
-          <textarea
-            required
-            rows={5}
-            placeholder="Message *"
-            value={form.message}
-            onChange={(e) => setForm({ ...form, message: e.target.value })}
-          />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Full Name <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
+            <input
+              required
+              placeholder="Your name"
+              value={form.name}
+              onChange={(e) => updateField('name', e.target.value)}
+              className={errors.name ? 'border-red-500' : ''}
+            />
+            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Email <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
+            <input
+              required
+              type="email"
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={(e) => updateField('email', e.target.value)}
+              className={errors.email ? 'border-red-500' : ''}
+            />
+            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Phone / WhatsApp <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
+            <input
+              required
+              type="tel"
+              placeholder="10-digit phone (e.g. 9876543210)"
+              value={form.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+              className={errors.phone ? 'border-red-500' : ''}
+            />
+            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-wine/75">Subject</label>
+            <input
+              placeholder="Subject"
+              value={form.subject}
+              onChange={(e) => updateField('subject', e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-wine/75">
+              Message <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              required
+              rows={5}
+              placeholder="How can we help with your celebration?"
+              value={form.message}
+              onChange={(e) => updateField('message', e.target.value)}
+              className={errors.message ? 'border-red-500' : ''}
+            />
+            {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message}</p>}
+          </div>
           <button type="submit" className="btn-gold w-full py-3" disabled={busy}>
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
             {busy ? 'Sending…' : 'Send'}
@@ -129,35 +173,18 @@ export default function Contact() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {waHref && (
-                <a className="btn-gold" href={waHref} target="_blank" rel="noreferrer">
+                <a className="btn-gold" href={waHref} target="_blank" rel="noopener noreferrer">
                   <MessageCircle size={16} /> WhatsApp
                 </a>
               )}
             </div>
 
-            {socialButtons.length > 0 && (
+            {hasAnySocial && (
               <div className="border-t border-blush pt-4">
                 <p className="mb-2.5 text-xs font-medium uppercase tracking-widest text-wine/65">
                   Connect with us
                 </p>
-                <div className="flex flex-wrap gap-2.5">
-                  {socialButtons.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <a
-                        key={item.key}
-                        href={item.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={item.label}
-                        title={item.label}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-blush/60 text-maroon transition hover:border-gold hover:bg-gradient-to-r hover:from-[#C9A24B] hover:to-[#E2C275] hover:text-wine"
-                      >
-                        <Icon size={17} />
-                      </a>
-                    );
-                  })}
-                </div>
+                <SocialLinks settings={s} variant="light" />
               </div>
             )}
           </div>

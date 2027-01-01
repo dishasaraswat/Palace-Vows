@@ -200,6 +200,53 @@ const toggle = asyncHandler(async (req, res) => {
   res.json(venue);
 });
 
+const reorderImages = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.params.id);
+  if (!venue) {
+    const err = new Error('Venue not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  const current = [...(venue.images || [])];
+  const { coverImageId, imageIds } = req.body || {};
+
+  if (coverImageId) {
+    const idx = current.findIndex((img) => String(img._id) === String(coverImageId));
+    if (idx === -1) {
+      const err = new Error('Image not found');
+      err.statusCode = 404;
+      throw err;
+    }
+    if (idx > 0) {
+      const [picked] = current.splice(idx, 1);
+      venue.images = [picked, ...current];
+      await venue.save();
+    }
+    return res.json(venue);
+  }
+
+  if (Array.isArray(imageIds) && imageIds.length > 0) {
+    const byId = new Map(current.map((img) => [String(img._id), img]));
+    const next = [];
+    const seen = new Set();
+    for (const id of imageIds) {
+      const key = String(id);
+      if (byId.has(key) && !seen.has(key)) {
+        next.push(byId.get(key));
+        seen.add(key);
+      }
+    }
+    for (const img of current) {
+      const key = String(img._id);
+      if (!seen.has(key)) next.push(img);
+    }
+    venue.images = next;
+    await venue.save();
+  }
+
+  return res.json(venue);
+});
+
 module.exports = {
   listPublic,
   getBySlug,
@@ -209,5 +256,6 @@ module.exports = {
   update,
   remove,
   deleteImage,
+  reorderImages,
   toggle,
 };

@@ -3,6 +3,7 @@ const Venue = require('../models/Venue');
 const Vendor = require('../models/Vendor');
 const City = require('../models/City');
 const asyncHandler = require('../utils/asyncHandler');
+const { isValidHttpUrl, isValidWhatsAppValue } = require('../utils/validators');
 
 async function getSingleton() {
   let s = await Settings.findOne();
@@ -135,8 +136,29 @@ const update = asyncHandler(async (req, res) => {
   if (phone !== undefined) s.phone = phone;
   if (email !== undefined) s.email = email;
   if (address !== undefined) s.address = address;
-  if (whatsapp !== undefined) s.whatsapp = whatsapp;
-  if (mapEmbed !== undefined) s.mapEmbed = mapEmbed;
+  if (whatsapp !== undefined) {
+    const rawWa = String(whatsapp).trim();
+    if (rawWa && !isValidWhatsAppValue(rawWa)) {
+      const err = new Error('WhatsApp must be a valid https://wa.me/<number> URL or phone number');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (rawWa && !/^https?:\/\//i.test(rawWa)) {
+      const digits = rawWa.replace(/\D/g, '');
+      s.whatsapp = digits ? `https://wa.me/${digits}` : '';
+    } else {
+      s.whatsapp = rawWa;
+    }
+  }
+  if (mapEmbed !== undefined) {
+    const trimmedMap = String(mapEmbed).trim();
+    if (trimmedMap && !isValidHttpUrl(trimmedMap)) {
+      const err = new Error('Map Embed URL must be a valid http:// or https:// URL');
+      err.statusCode = 400;
+      throw err;
+    }
+    s.mapEmbed = trimmedMap;
+  }
   if (googleFormTitle !== undefined) s.googleFormTitle = String(googleFormTitle).trim();
   if (quoteFormMode !== undefined) {
     const mode = String(quoteFormMode).trim();
@@ -187,7 +209,23 @@ const update = asyncHandler(async (req, res) => {
   }
   if (socials) {
     const currentSocials = s.socials?.toObject ? s.socials.toObject() : s.socials || {};
-    s.socials = { ...currentSocials, ...socials };
+    const nextSocials = { ...currentSocials };
+    for (const [key, label] of [
+      ['instagram', 'Instagram URL'],
+      ['facebook', 'Facebook URL'],
+      ['youtube', 'YouTube URL'],
+    ]) {
+      if (socials[key] !== undefined) {
+        const val = String(socials[key] || '').trim();
+        if (val && !isValidHttpUrl(val)) {
+          const err = new Error(`${label} must be a valid http:// or https:// URL`);
+          err.statusCode = 400;
+          throw err;
+        }
+        nextSocials[key] = val;
+      }
+    }
+    s.socials = nextSocials;
   }
   if (budgetCalculatorRates !== undefined) {
     let parsedRates = budgetCalculatorRates;

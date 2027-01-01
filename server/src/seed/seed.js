@@ -501,11 +501,11 @@ async function seed() {
       phone: '+91 141 412 8800',
       email: 'hello@colorsevents.com',
       address: 'C-Scheme, Jaipur, Rajasthan 302001',
-      whatsapp: '919876543210',
+      whatsapp: 'https://wa.me/919876543210',
       socials: {
-        instagram: 'https://instagram.com',
-        facebook: 'https://facebook.com',
-        youtube: 'https://youtube.com',
+        instagram: 'https://instagram.com/palacevows',
+        facebook: 'https://facebook.com/palacevows',
+        youtube: 'https://youtube.com/@palacevows',
       },
       mapEmbed:
         'https://maps.google.com/maps?q=Jaipur%2C%20Rajasthan&t=&z=12&ie=UTF8&iwloc=&output=embed',

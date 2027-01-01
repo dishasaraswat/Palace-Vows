@@ -5,8 +5,11 @@ import toast from 'react-hot-toast';
 import { Compass, Crown, HeartHandshake, Loader2, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../api/axios';
 import LazyImage from '../components/LazyImage';
+import SocialLinks from '../components/SocialLinks';
 import { useCustomer } from '../context/CustomerContext';
+import { useSettings } from '../context/SettingsContext';
 import { sanitizeRichContent } from '../utils/sanitizeRichContent';
+import { validateContactFields } from '../utils/formValidation';
 
 const DEFAULT_HERO =
   'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1920,q_auto,f_auto/v1797315517/colors-events/hotqyg0vbbuaycbxhk2e.webp';
@@ -64,9 +67,11 @@ const VALUES = [
 ];
 
 export default function AboutUs() {
-  const { profile } = useCustomer();
+  const { profile, saveProfile } = useCustomer();
+  const s = useSettings() || {};
   const [page, setPage] = useState(null);
   const [counts, setCounts] = useState({ venues: 12, vendors: 12, cities: 20, couples: 450 });
+  const [errors, setErrors] = useState({});
   const [contact, setContact] = useState({
     name: profile?.name || '',
     phone: profile?.phone || '',
@@ -74,6 +79,16 @@ export default function AboutUs() {
     message: '',
   });
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    setContact((prev) => ({
+      ...prev,
+      name: prev.name || profile.name || '',
+      phone: prev.phone || profile.phone || '',
+      email: prev.email || profile.email || '',
+    }));
+  }, [profile]);
 
   useEffect(() => {
     api
@@ -100,28 +115,23 @@ export default function AboutUs() {
   const heroSrc = page?.heroImage?.url || DEFAULT_HERO;
   const storyHtml = sanitizeRichContent(page?.content || DEFAULT_STORY);
 
+  const updateContact = (key, value) => {
+    setContact((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
+  };
+
   const onContactSubmit = async (e) => {
     e.preventDefault();
+    const fieldErrors = validateContactFields(contact, { requireMessage: true });
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(fieldErrors);
+      return;
+    }
+
     const name = contact.name.trim();
     const phone = contact.phone.trim();
     const email = contact.email.trim();
     const message = contact.message.trim();
-    if (!name) {
-      toast.error('Please enter your name');
-      return;
-    }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error('Please enter a valid email address');
-      return;
-    }
-    if (phone && phone.replace(/\D/g, '').length < 7) {
-      toast.error('Please enter a valid phone number');
-      return;
-    }
-    if (!message) {
-      toast.error('Please enter your message');
-      return;
-    }
 
     setBusy(true);
     try {
@@ -132,9 +142,11 @@ export default function AboutUs() {
         subject: 'About Us Contact Form',
         message,
       });
+      saveProfile({ name, phone, email });
       toast.success('Message sent! Our Jaipur team will reply soon.');
       setContact((prev) => ({ ...prev, message: '' }));
     } catch (err) {
+      if (err.response?.data?.errors) setErrors(err.response.data.errors);
       toast.error(err.response?.data?.message || 'Could not send message');
     } finally {
       setBusy(false);
@@ -285,41 +297,59 @@ export default function AboutUs() {
             className="mt-8 grid gap-4 rounded-3xl border border-gold/25 bg-white p-6 shadow-card sm:grid-cols-2 sm:p-8"
           >
             <div>
-              <label className="mb-1 block text-xs font-medium text-wine/75">Full Name *</label>
+              <label className="mb-1 block text-xs font-medium text-wine/75">
+                Full Name <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
               <input
                 required
                 placeholder="Your name"
                 value={contact.name}
-                onChange={(e) => setContact({ ...contact, name: e.target.value })}
+                onChange={(e) => updateContact('name', e.target.value)}
+                className={errors.name ? 'border-red-500' : ''}
               />
+              {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-wine/75">Phone / WhatsApp</label>
+              <label className="mb-1 block text-xs font-medium text-wine/75">
+                Phone / WhatsApp <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
               <input
-                placeholder="+91 98765 43210"
+                required
+                type="tel"
+                placeholder="10-digit phone (e.g. 9876543210)"
                 value={contact.phone}
-                onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                onChange={(e) => updateContact('phone', e.target.value)}
+                className={errors.phone ? 'border-red-500' : ''}
               />
+              {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-wine/75">Email *</label>
+              <label className="mb-1 block text-xs font-medium text-wine/75">
+                Email <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
               <input
                 required
                 type="email"
                 placeholder="you@example.com"
                 value={contact.email}
-                onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                onChange={(e) => updateContact('email', e.target.value)}
+                className={errors.email ? 'border-red-500' : ''}
               />
+              {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-wine/75">Message *</label>
+              <label className="mb-1 block text-xs font-medium text-wine/75">
+                Message <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
               <textarea
                 required
                 rows={4}
                 placeholder="How can we help with your Rajasthan celebration?"
                 value={contact.message}
-                onChange={(e) => setContact({ ...contact, message: e.target.value })}
+                onChange={(e) => updateContact('message', e.target.value)}
+                className={errors.message ? 'border-red-500' : ''}
               />
+              {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message}</p>}
             </div>
             <div className="sm:col-span-2">
               <button type="submit" disabled={busy} className="btn-gold w-full py-3">
@@ -328,6 +358,13 @@ export default function AboutUs() {
               </button>
             </div>
           </form>
+
+          <div className="mt-8 text-center">
+            <p className="mb-3 text-xs font-medium uppercase tracking-widest text-wine/65">
+              Connect with Palace Vows
+            </p>
+            <SocialLinks settings={s} variant="light" className="justify-center" />
+          </div>
         </div>
       </section>
 

@@ -10,9 +10,10 @@ router.get('/slug/:slug', c.getBySlug);
 
 router.get('/admin', protect, adminOnly, c.listAdmin);
 router.get('/admin/:id', protect, adminOnly, c.getAdmin);
-router.post('/admin', protect, adminOnly, upload.array('images', 12), c.create);
-router.put('/admin/:id', protect, adminOnly, upload.array('images', 12), c.update);
+router.post('/admin', protect, adminOnly, upload.array('images', 25), c.create);
+router.put('/admin/:id', protect, adminOnly, upload.array('images', 25), c.update);
 router.delete('/admin/:id', protect, adminOnly, c.remove);
+router.patch('/admin/:id/images/reorder', protect, adminOnly, c.reorderImages);
 router.delete('/admin/:id/images/:imageId', protect, adminOnly, c.deleteImage);
 router.patch('/admin/:id/toggle', protect, adminOnly, c.toggle);
 

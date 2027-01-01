@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import toast from 'react-hot-toast';
 
 const VENUE_KEY = 'pv_wishlist_venues';
 const LEGACY_VENDOR_KEY = 'pv_wishlist_vendors';
@@ -44,14 +43,7 @@ export function WishlistProvider({ children }) {
 
   const toggleVenue = useCallback((id) => {
     if (!id) return;
-    setVenueIds((prev) => {
-      if (prev.includes(id)) {
-        toast.success('Removed from wishlist');
-        return prev.filter((x) => x !== id);
-      }
-      toast.success('Saved to wishlist');
-      return [...prev, id];
-    });
+    setVenueIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }, []);
 
   const pruneMissing = useCallback((kindOrValidIds, maybeValidIds) => {

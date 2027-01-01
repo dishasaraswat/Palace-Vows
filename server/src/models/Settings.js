@@ -113,11 +113,11 @@ const settingsSchema = new mongoose.Schema(
       type: String,
       default: 'C-Scheme, Jaipur, Rajasthan 302001',
     },
-    whatsapp: { type: String, default: '919876543210' },
+    whatsapp: { type: String, default: 'https://wa.me/919876543210' },
     socials: {
-      instagram: { type: String, default: 'https://instagram.com' },
-      facebook: { type: String, default: 'https://facebook.com' },
-      youtube: { type: String, default: 'https://youtube.com' },
+      instagram: { type: String, default: 'https://instagram.com/palacevows' },
+      facebook: { type: String, default: 'https://facebook.com/palacevows' },
+      youtube: { type: String, default: 'https://youtube.com/@palacevows' },
     },
     mapEmbed: {
       type: String,

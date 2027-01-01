@@ -1,16 +1,27 @@
 const Enquiry = require('../models/Enquiry');
 const asyncHandler = require('../utils/asyncHandler');
 const { paginate, paged } = require('../utils/paginate');
+const { validateLeadContact } = require('../utils/validators');
 
 const create = asyncHandler(async (req, res) => {
-  const { kind, targetId, targetName, email } = req.body;
-  if (kind !== 'consultation' && (!targetId || !email)) {
-    const err = new Error('Target venue/vendor and email are required');
+  const { kind, targetId, targetName, name, phone, email } = req.body;
+  const check = validateLeadContact({ name, phone, email });
+  if (!check.valid) {
+    const err = new Error(check.firstMessage);
+    err.statusCode = 400;
+    err.errors = check.errors;
+    throw err;
+  }
+  if (kind !== 'consultation' && !targetId) {
+    const err = new Error('Target venue/vendor is required');
     err.statusCode = 400;
     throw err;
   }
   const enquiry = await Enquiry.create({
     ...req.body,
+    name: String(name).trim(),
+    phone: String(phone).trim(),
+    email: String(email).trim(),
     targetName: targetName || (kind === 'consultation' ? 'Wedding Consultation' : ''),
     user: req.user?._id,
   });

@@ -1,7 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Facebook, Instagram, Mail, MessageCircle, Phone, Sparkles, Youtube } from 'lucide-react';
+import { Mail, MessageCircle, Phone, Sparkles } from 'lucide-react';
 import { useCustomer } from '../context/CustomerContext';
 import { useSettings } from '../context/SettingsContext';
+import { buildWhatsAppHref } from '../utils/formValidation';
+import SocialLinks from './SocialLinks';
 
 export default function Footer() {
   const s = useSettings() || {};
@@ -9,19 +11,7 @@ export default function Footer() {
   const { pathname } = useLocation();
   const hideJourneyBand = pathname === '/plan/budget-calculator';
 
-  const waDigits = String(s.whatsapp || '').replace(/\D/g, '');
-  const waHref = waDigits
-    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
-        'Hello Palace Vows, I would like help planning a Rajasthan wedding.'
-      )}`
-    : '';
-
-  const socialItems = [
-    { key: 'instagram', href: s.socials?.instagram, label: 'Instagram', icon: Instagram },
-    { key: 'facebook', href: s.socials?.facebook, label: 'Facebook', icon: Facebook },
-    { key: 'youtube', href: s.socials?.youtube, label: 'YouTube', icon: Youtube },
-    { key: 'whatsapp', href: waHref, label: 'WhatsApp', icon: MessageCircle },
-  ].filter((item) => Boolean(item.href));
+  const waHref = buildWhatsAppHref(s.whatsapp, 'Hello Palace Vows, I would like help planning a Rajasthan wedding.');
 
   return (
     <footer className="mt-16 print:hidden">
@@ -156,7 +146,7 @@ export default function Footer() {
                 <a
                   href={waHref}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-2 text-[#E2C275] transition hover:underline"
                 >
                   <MessageCircle size={15} className="shrink-0" />
@@ -165,26 +155,7 @@ export default function Footer() {
               )}
             </div>
 
-            {socialItems.length > 0 && (
-              <div className="mt-5 flex flex-wrap gap-2.5">
-                {socialItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <a
-                      key={item.key}
-                      href={item.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={item.label}
-                      title={item.label}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/40 bg-maroon/60 text-[#E2C275] transition hover:border-goldLight hover:bg-gradient-to-r hover:from-[#C9A24B] hover:to-[#E2C275] hover:text-wine"
-                    >
-                      <Icon size={16} />
-                    </a>
-                  );
-                })}
-              </div>
-            )}
+            <SocialLinks settings={s} variant="dark" className="mt-5" />
           </div>
         </div>
 

@@ -1,10 +1,27 @@
 const ContactMessage = require('../models/ContactMessage');
 const asyncHandler = require('../utils/asyncHandler');
 const { paginate, paged } = require('../utils/paginate');
+const { validateLeadContact } = require('../utils/validators');
 
 const create = asyncHandler(async (req, res) => {
+  const { name, phone, email, message } = req.body;
+  const check = validateLeadContact({ name, phone, email });
+  if (!String(message || '').trim()) {
+    check.errors.message = 'Message is required';
+  }
+  const keys = Object.keys(check.errors);
+  if (keys.length > 0) {
+    const err = new Error(check.errors[keys[0]]);
+    err.statusCode = 400;
+    err.errors = check.errors;
+    throw err;
+  }
   const msg = await ContactMessage.create({
     ...req.body,
+    name: String(name).trim(),
+    phone: String(phone).trim(),
+    email: String(email).trim(),
+    message: String(message).trim(),
     user: req.user?._id,
   });
   res.status(201).json(msg);

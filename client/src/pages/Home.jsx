@@ -34,6 +34,7 @@ import HeroSlider, { optimizeCloudinaryUrl } from '../components/HeroSlider';
 import { HomeSkeleton } from '../components/SkeletonCard';
 import { useSettings } from '../context/SettingsContext';
 import { useCustomer } from '../context/CustomerContext';
+import { buildWhatsAppHref, validateContactFields } from '../utils/formValidation';
 
 const DEFAULT_HERO_IMG =
   'https://res.cloudinary.com/oqs0e4zm/image/upload/w_1920,q_auto,f_auto/v1797315517/colors-events/hotqyg0vbbuaycbxhk2e.webp';
@@ -191,7 +192,7 @@ export default function Home() {
   const navigate = useNavigate();
   const { hash } = useLocation();
   const s = useSettings() || {};
-  const { profile, openJourney } = useCustomer();
+  const { profile, saveProfile, openJourney } = useCustomer();
   const carouselRef = useRef(null);
 
   const [cities, setCities] = useState([]);
@@ -211,9 +212,21 @@ export default function Home() {
     budget: '',
     name: profile?.name || '',
     phone: profile?.phone || '',
+    email: profile?.email || '',
   });
+  const [consultErrors, setConsultErrors] = useState({});
   const [consultBusy, setConsultBusy] = useState(false);
   const [consultDone, setConsultDone] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    setConsult((prev) => ({
+      ...prev,
+      name: prev.name || profile.name || '',
+      phone: prev.phone || profile.phone || '',
+      email: prev.email || profile.email || '',
+    }));
+  }, [profile]);
 
   useEffect(() => {
     Promise.all([
@@ -275,10 +288,10 @@ export default function Home() {
   const budgetTiers =
     Array.isArray(s.budgetTiers) && s.budgetTiers.length > 0 ? s.budgetTiers : DEFAULT_BUDGET_TIERS;
 
-  const waDigits = String(s.whatsapp || '919876543210').replace(/\D/g, '') || '919876543210';
-  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+  const waHref = buildWhatsAppHref(
+    s.whatsapp || 'https://wa.me/919876543210',
     'Hello Palace Vows, I am looking for a royal wedding venue in Rajasthan.'
-  )}`;
+  );
 
   const onSearch = (e) => {
     e.preventDefault();
@@ -294,29 +307,40 @@ export default function Home() {
     carouselRef.current.scrollBy({ left: dir * 360, behavior: 'smooth' });
   };
 
+  const updateConsultField = (key, value) => {
+    setConsult((prev) => ({ ...prev, [key]: value }));
+    if (consultErrors[key]) setConsultErrors((prev) => ({ ...prev, [key]: '' }));
+  };
+
   const submitConsultation = async (e) => {
     e.preventDefault();
-    if (!consult.name.trim() || !consult.phone.trim()) {
-      toast.error('Please enter your name and phone number');
+    const fieldErrors = validateContactFields(consult);
+    if (Object.keys(fieldErrors).length > 0) {
+      setConsultErrors(fieldErrors);
       return;
     }
+    const name = consult.name.trim();
+    const phone = consult.phone.trim();
+    const email = consult.email.trim();
     setConsultBusy(true);
     try {
       await api.post('/enquiries', {
         kind: 'consultation',
         targetName: 'Home Consultation Form',
-        name: consult.name.trim(),
-        phone: consult.phone.trim(),
-        email: profile?.email || '',
+        name,
+        phone,
+        email,
         month: consult.month.trim(),
         guests: consult.guests ? Number(consult.guests) : undefined,
         budget: consult.budget.trim(),
         message: 'Consultation requested from Home page CTA',
       });
+      saveProfile({ name, phone, email });
       toast.success('Consultation requested! Our Jaipur planner will call you soon.');
       setConsultDone(true);
       setConsult((prev) => ({ ...prev, month: '', guests: '', budget: '' }));
     } catch (err) {
+      if (err.response?.data?.errors) setConsultErrors(err.response.data.errors);
       toast.error(err.response?.data?.message || 'Could not submit request');
     } finally {
       setConsultBusy(false);
@@ -367,7 +391,7 @@ export default function Home() {
           <a
             href={waHref}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-gold/80 bg-wine/60 px-6 py-3 text-sm font-semibold text-cream backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#25D366] hover:bg-[#25D366] sm:px-7 sm:py-3.5"
           >
             <MessageCircle size={16} /> WhatsApp us
@@ -817,45 +841,82 @@ export default function Home() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={submitConsultation} className="grid gap-3 sm:grid-cols-2">
+                <form noValidate onSubmit={submitConsultation} className="grid gap-3 sm:grid-cols-2">
                   <h3 className="font-playfair text-2xl text-maroon sm:col-span-2">Request a Free Consultation</h3>
-                  <input
-                    placeholder="Wedding month (e.g. Dec 2026)"
-                    value={consult.month}
-                    onChange={(e) => setConsult({ ...consult, month: e.target.value })}
-                  />
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="Estimated guests"
-                    value={consult.guests}
-                    onChange={(e) => setConsult({ ...consult, guests: e.target.value })}
-                  />
-                  <select
-                    className="sm:col-span-2"
-                    value={consult.budget}
-                    onChange={(e) => setConsult({ ...consult, budget: e.target.value })}
-                  >
-                    <option value="">Estimated wedding budget</option>
-                    {budgetTiers.map((t) => (
-                      <option key={t.name} value={`${t.name} (${t.range})`}>
-                        {t.name} ({t.range})
-                      </option>
-                    ))}
-                    <option value="Custom / Flexible">Custom / Flexible</option>
-                  </select>
-                  <input
-                    required
-                    placeholder="Your full name *"
-                    value={consult.name}
-                    onChange={(e) => setConsult({ ...consult, name: e.target.value })}
-                  />
-                  <input
-                    required
-                    placeholder="Phone / WhatsApp *"
-                    value={consult.phone}
-                    onChange={(e) => setConsult({ ...consult, phone: e.target.value })}
-                  />
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Wedding Month</label>
+                    <input
+                      placeholder="e.g. Dec 2026"
+                      value={consult.month}
+                      onChange={(e) => updateConsultField('month', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Estimated Guests</label>
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="e.g. 250"
+                      value={consult.guests}
+                      onChange={(e) => updateConsultField('guests', e.target.value)}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-wine/75">Estimated Budget</label>
+                    <select
+                      value={consult.budget}
+                      onChange={(e) => updateConsultField('budget', e.target.value)}
+                    >
+                      <option value="">Estimated wedding budget</option>
+                      {budgetTiers.map((t) => (
+                        <option key={t.name} value={`${t.name} (${t.range})`}>
+                          {t.name} ({t.range})
+                        </option>
+                      ))}
+                      <option value="Custom / Flexible">Custom / Flexible</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">
+                      Full Name <span className="text-red-600" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      required
+                      placeholder="Your full name"
+                      value={consult.name}
+                      onChange={(e) => updateConsultField('name', e.target.value)}
+                      className={consultErrors.name ? 'border-red-500' : ''}
+                    />
+                    {consultErrors.name && <p className="mt-1 text-xs text-red-600">{consultErrors.name}</p>}
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-wine/75">
+                      Phone / WhatsApp <span className="text-red-600" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      required
+                      type="tel"
+                      placeholder="10-digit phone"
+                      value={consult.phone}
+                      onChange={(e) => updateConsultField('phone', e.target.value)}
+                      className={consultErrors.phone ? 'border-red-500' : ''}
+                    />
+                    {consultErrors.phone && <p className="mt-1 text-xs text-red-600">{consultErrors.phone}</p>}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-wine/75">
+                      Email <span className="text-red-600" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      required
+                      type="email"
+                      placeholder="you@example.com"
+                      value={consult.email}
+                      onChange={(e) => updateConsultField('email', e.target.value)}
+                      className={consultErrors.email ? 'border-red-500' : ''}
+                    />
+                    {consultErrors.email && <p className="mt-1 text-xs text-red-600">{consultErrors.email}</p>}
+                  </div>
                   <button type="submit" disabled={consultBusy} className="btn-gold w-full py-3 sm:col-span-2">
                     {consultBusy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                     {consultBusy ? 'Sending…' : 'Book Free Consultation'}
