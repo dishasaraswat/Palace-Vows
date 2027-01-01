@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { GitCompare, MessageCircle, X } from 'lucide-react';
-import { useCompare } from '../context/CompareContext';
+import { MAX_COMPARE, useCompare } from '../context/CompareContext';
 import { useSettings } from '../context/SettingsContext';
 import { buildWhatsAppHref } from '../utils/formValidation';
 
@@ -22,7 +22,7 @@ export default function FloatingActions() {
         <div className="fixed bottom-5 left-4 z-40 flex items-center gap-2 rounded-full border border-gold/50 bg-wine/95 px-4 py-2.5 text-xs font-medium text-cream shadow-xl backdrop-blur md:bottom-6 md:left-6">
           <GitCompare size={15} className="shrink-0 text-gold" />
           <span className="whitespace-nowrap">
-            {compareIds.length}/3 in Compare
+            {compareIds.length}/{MAX_COMPARE} in Compare
           </span>
           <Link
             to="/compare"

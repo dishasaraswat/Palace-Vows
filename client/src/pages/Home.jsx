@@ -440,9 +440,15 @@ export default function Home() {
             Find my venue
           </button>
         </form>
-        <p className="mt-3 text-center text-xs font-medium tracking-wide text-wine/75">
-          Free for couples · Reply in 24 hours · Verified venues
-        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-xs font-medium tracking-wide text-wine/75">
+          <span>Free for couples · Reply in 24 hours · Verified venues</span>
+          <Link
+            to="/find-my-palace"
+            className="inline-flex items-center gap-1 font-semibold text-maroon underline decoration-gold/80 underline-offset-2 transition hover:text-wine"
+          >
+            <Compass size={13} className="text-gold" /> Not sure? Try Find My Palace →
+          </Link>
+        </div>
       </div>
 
       {/* 2. STATS STRIP */}

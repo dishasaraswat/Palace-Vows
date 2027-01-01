@@ -2,12 +2,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import toast from 'react-hot-toast';
 
 const KEY = 'ce_compare';
+export const MAX_COMPARE = 4;
 const CompareContext = createContext(null);
 
 function readCompareIds() {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) || '[]');
-    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string' && x).slice(0, 3) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((x) => typeof x === 'string' && x).slice(0, MAX_COMPARE)
+      : [];
   } catch {
     return [];
   }
@@ -26,6 +29,19 @@ export function CompareProvider({ children }) {
 
   const has = useCallback((id) => ids.includes(id), [ids]);
 
+  const add = useCallback((id) => {
+    if (!id) return;
+    setIds((prev) => {
+      if (prev.includes(id)) return prev;
+      if (prev.length >= MAX_COMPARE) {
+        toast.error(`You can compare up to ${MAX_COMPARE} venues`);
+        return prev;
+      }
+      toast.success('Added to compare');
+      return [...prev, id];
+    });
+  }, []);
+
   const toggle = useCallback((id) => {
     if (!id) return;
     setIds((prev) => {
@@ -33,8 +49,8 @@ export function CompareProvider({ children }) {
         toast.success('Removed from compare');
         return prev.filter((x) => x !== id);
       }
-      if (prev.length >= 3) {
-        toast.error('You can compare up to 3 venues');
+      if (prev.length >= MAX_COMPARE) {
+        toast.error(`You can compare up to ${MAX_COMPARE} venues`);
         return prev;
       }
       toast.success('Added to compare');
@@ -57,8 +73,8 @@ export function CompareProvider({ children }) {
   const clear = useCallback(() => setIds([]), []);
 
   const value = useMemo(
-    () => ({ ids, has, toggle, remove, pruneMissing, clear }),
-    [ids, has, toggle, remove, pruneMissing, clear]
+    () => ({ ids, has, add, toggle, remove, pruneMissing, clear, maxCompare: MAX_COMPARE }),
+    [ids, has, add, toggle, remove, pruneMissing, clear]
   );
   return <CompareContext.Provider value={value}>{children}</CompareContext.Provider>;
 }

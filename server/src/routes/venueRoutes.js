@@ -6,6 +6,7 @@ const c = require('../controllers/venueController');
 const router = express.Router();
 
 router.get('/', c.listPublic);
+router.get('/match', c.matchVenues);
 router.get('/slug/:slug', c.getBySlug);
 
 router.get('/admin', protect, adminOnly, c.listAdmin);

@@ -44,6 +44,7 @@ const listPublic = asyncHandler(async (req, res) => {
   let sort = { createdAt: -1 };
   if (req.query.sort === 'price-asc') sort = { priceStarting: 1 };
   if (req.query.sort === 'price-desc') sort = { priceStarting: -1 };
+  if (req.query.sort === 'capacity-desc') sort = { capacityMax: -1, rating: -1 };
   if (req.query.sort === 'popular') sort = { rating: -1, featured: -1 };
   if (req.query.sort === 'newest') sort = { createdAt: -1 };
 
@@ -247,9 +248,141 @@ const reorderImages = asyncHandler(async (req, res) => {
   return res.json(venue);
 });
 
+const matchVenues = asyncHandler(async (req, res) => {
+  const allVenues = await Venue.find(publicFilter()).lean();
+  if (!allVenues.length) {
+    return res.json({ matches: [], emptyDb: true, fallbackUsed: false });
+  }
+
+  const city = String(req.query.city || '').trim();
+  const type = String(req.query.type || '').trim();
+  const guestsMin = Number(req.query.guestsMin || 0);
+  const guestsMax = Number(req.query.guestsMax || 0);
+  const budgetMaxRaw = req.query.budgetMax;
+  const budgetMax =
+    budgetMaxRaw && budgetMaxRaw !== 'Infinity' && Number.isFinite(Number(budgetMaxRaw))
+      ? Number(budgetMaxRaw)
+      : Infinity;
+  const selectedAmenities = String(req.query.amenities || '')
+    .split(',')
+    .map((a) => a.trim())
+    .filter(Boolean);
+
+  const scoreOne = (v) => {
+    let earned = 0;
+    let possible = 0;
+    const reasons = [];
+    let strictMatches = 0;
+    let strictCriteria = 0;
+
+    if (city) {
+      strictCriteria += 1;
+      possible += 30;
+      if (v.city && v.city.toLowerCase() === city.toLowerCase()) {
+        earned += 30;
+        strictMatches += 1;
+        reasons.push(`Located in ${v.city}`);
+      }
+    } else {
+      possible += 25;
+      earned += 25;
+    }
+
+    if (guestsMin > 0 || guestsMax > 0) {
+      strictCriteria += 1;
+      possible += 25;
+      const gMin = guestsMin || 1;
+      const gMax = guestsMax || 2000;
+      const capMin = Number(v.capacityMin || 0);
+      const capMax = Number(v.capacityMax || 1000);
+      if (capMax >= gMin && capMin <= gMax) {
+        earned += 25;
+        strictMatches += 1;
+        reasons.push(`Fits ${capMin}–${capMax} guests`);
+      } else if (capMax >= Math.round(gMin * 0.75) && capMin <= Math.round(gMax * 1.25)) {
+        earned += 14;
+        reasons.push(`Capacity ${capMin}–${capMax} guests`);
+      }
+    }
+
+    if (Number.isFinite(budgetMax) && budgetMax > 0) {
+      possible += 20;
+      const price = Number(v.priceStarting || 0);
+      if (price > 0 && price <= budgetMax) {
+        earned += 20;
+        reasons.push('Fits budget range');
+      } else if (price === 0) {
+        earned += 12;
+        reasons.push('Custom pricing available');
+      } else if (price <= budgetMax * 1.25) {
+        earned += 8;
+      }
+    }
+
+    if (type) {
+      strictCriteria += 1;
+      possible += 15;
+      if (v.type === type) {
+        earned += 15;
+        strictMatches += 1;
+        reasons.push(v.type === 'fort-heritage-resort' ? 'Royal Heritage' : 'City Hotel');
+      }
+    } else {
+      possible += 15;
+      earned += 15;
+    }
+
+    if (selectedAmenities.length > 0) {
+      strictCriteria += 1;
+      possible += 20;
+      const venueAmenities = new Set((v.amenities || []).map((a) => String(a).toLowerCase()));
+      const hits = selectedAmenities.filter((a) => venueAmenities.has(a.toLowerCase()));
+      if (hits.length > 0) {
+        earned += Math.round((hits.length / selectedAmenities.length) * 20);
+        if (hits.length === selectedAmenities.length) strictMatches += 1;
+        reasons.push(`Has ${hits.slice(0, 2).join(' & ')}`);
+      }
+    }
+
+    if (reasons.length < 2 && v.rooms) {
+      reasons.push(`${v.rooms} guest rooms`);
+    }
+    if (reasons.length < 2 && v.city) {
+      reasons.push(v.city);
+    }
+
+    const qualityBoost =
+      (Array.isArray(v.images) && v.images.length > 1 ? 2 : 0) +
+      (v.featured ? 1.5 : 0) +
+      ((Number(v.rating) || 4.5) / 5) * 1.5;
+
+    const rawPct = possible > 0 ? Math.round((earned / possible) * 100) : 85;
+    const matchPercent = Math.min(99, Math.max(48, rawPct));
+
+    return {
+      venue: v,
+      score: earned + qualityBoost,
+      matchPercent,
+      reasons: reasons.slice(0, 3),
+      allStrictMatched: strictCriteria === 0 || strictMatches === strictCriteria,
+    };
+  };
+
+  const scored = allVenues.map(scoreOne).sort((a, b) => b.score - a.score);
+  const hasAnyExact = scored.some((item) => item.allStrictMatched);
+  const top3 = scored.slice(0, 3);
+
+  res.json({
+    matches: top3,
+    emptyDb: false,
+    fallbackUsed: !hasAnyExact,
+  });
+});
+
 module.exports = {
   listPublic,
   getBySlug,
+  matchVenues,
   listAdmin,
   getAdmin,
   create,
